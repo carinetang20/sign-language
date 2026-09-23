@@ -1,0 +1,6 @@
+## This file is intentionally empty as a template reference.
+## Copy these keys into your gitignored local.properties (do not commit secrets).
+
+# TRANSLATION_API_KEY=YOUR_API_KEY_HERE
+# TRANSLATION_API_BASE_URL=TODO_API_BASE_URL
+# USE_MOCK_TRANSLATION=true
