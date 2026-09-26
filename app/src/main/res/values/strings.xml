@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SignBridge</string>
+    <string name="tagline">Bridging Communication Through Signs.</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_learn">Learn</string>
+    <string name="nav_translate">Translate</string>
+    <string name="nav_history">History</string>
+    <string name="nav_settings">Settings</string>
+    <string name="translate_sign">Translate Sign</string>
+    <string name="translating">Translating…</string>
+    <string name="speak">Speak</string>
+    <string name="again">Again</string>
+    <string name="save">Save</string>
+    <string name="confidence_not_provided">Confidence: Not provided</string>
+    <string name="camera_permission_rationale">Camera access is required to capture a sign for translation.</string>
+    <string name="api_not_configured">Translation Service: Not Configured</string>
+    <string name="api_connected">Translation Service: Connected</string>
+</resources>

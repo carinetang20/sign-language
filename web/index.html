@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>SignBridge · Live Translate</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700&family=Orbitron:wght@600;700;800&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="signbridge.css?v=6">
+<link rel="stylesheet" href="home.css?v=22">
+</head>
+<body class="sb-app" data-mode="translate" data-page="home">
+<div class="sb-aurora" aria-hidden="true"></div>
+<div class="app-field" aria-hidden="true"></div>
+
+<header class="sb-top">
+    <button type="button" class="sb-brand" data-page="home">Sign<span>Bridge</span></button>
+    <nav class="sb-nav" aria-label="Pages">
+        <button type="button" class="sb-nav-link is-active" data-page="home">Home</button>
+        <button type="button" class="sb-nav-link" data-page="translate">Translate</button>
+        <button type="button" class="sb-nav-link" data-page="learn">Learn</button>
+        <button type="button" class="sb-nav-link" data-page="practice">Practice</button>
+        <button type="button" class="sb-nav-link" data-page="emergency">Emergency</button>
+    </nav>
+</header>
+
+<section class="sb-page home" id="pageHome" data-page-view="home">
+    <p class="home-sr">This homepage is a visual story, not live recognition. It follows a hand, a demonstration of recognition, then the same word in many languages. Real camera translation is on the Translate page.</p>
+    <a class="home-skip" href="#homeProduct">Skip to the product</a>
+
+    <div class="home-cinema" id="homeCinema">
+        <div class="home-stage" id="homeStage">
+            <div class="cinema-field" aria-hidden="true"></div>
+            <div class="home-atmosphere" aria-hidden="true"></div>
+            <canvas class="home-particles" id="homeParticles" aria-hidden="true"></canvas>
+
+            <div class="home-layer scene-intro">
+                <div class="meet-scene" id="meetScene" aria-hidden="true">
+                    <img class="meet-hand meet-hand-left" src="images/hand-left.png?v=4" alt="" width="2528" height="940" decoding="async" fetchpriority="high">
+                    <img class="meet-hand meet-hand-right" src="images/hand-right.png?v=4" alt="" width="2548" height="1418" decoding="async" fetchpriority="high">
+                    <div class="meet-shade"></div>
+                    <div class="meet-frame"></div>
+                    <svg class="meet-hud" viewBox="0 0 1000 1000" aria-hidden="true">
+                        <g class="meet-reticle" fill="none" stroke="rgba(160, 255, 240, 0.8)" stroke-width="1.25">
+                            <circle cx="500" cy="500" r="292"/>
+                            <circle cx="500" cy="500" r="330" stroke-dasharray="3 14" stroke-width="1"/>
+                            <path d="M500 392v28M500 580v28M392 500h28M580 500h28"/>
+                        </g>
+                        <g class="meet-reticle-back" fill="none" stroke="rgba(45, 212, 191, 0.55)" stroke-width="1">
+                            <circle cx="500" cy="500" r="360" stroke-dasharray="70 22"/>
+                        </g>
+                    </svg>
+                    <div class="meet-scan"></div>
+                </div>
+                <div class="home-hero-title">
+                    <h1>Sign<span>Bridge</span></h1>
+                    <p>A bridge from sign into many languages.</p>
+                </div>
+                <div class="home-intro-copy">
+                    <p class="home-scrollcue">Scroll to explore <span aria-hidden="true">↓</span></p>
+                </div>
+            </div>
+
+            <div class="home-layer scene-sign">
+                <div class="photo-live photo-live-hand">
+                    <img class="scene-photo" src="images/sign-hand.png?v=3" alt="A glass robotic hand with a scan line. Placeholder, not a specific BIM sign.">
+                    <span class="motes" aria-hidden="true"></span>
+                    <span class="photo-sheen" aria-hidden="true"></span>
+                </div>
+                <div class="scene-scrim" aria-hidden="true"></div>
+                <div class="meet-frame" aria-hidden="true"></div>
+                <span class="scan-line" aria-hidden="true"></span>
+                <div class="scene-caption">
+                    <p class="scan-label">Scanning</p>
+                    <p class="frame-note">Placeholder photograph. Not a specific BIM sign.</p>
+                </div>
+            </div>
+
+            <div class="home-layer scene-ai">
+                <div class="photo-live photo-live-scan">
+                    <img class="scene-photo" src="images/sign-scan.png?v=3" alt="A glass hand traced with light, shown as a demonstration of recognition.">
+                    <span class="motes motes-bright" aria-hidden="true"></span>
+                    <span class="photo-sheen" aria-hidden="true"></span>
+                </div>
+                <div class="scene-scrim scene-scrim-dark" aria-hidden="true"></div>
+                <div class="meet-frame" aria-hidden="true"></div>
+                <div class="ai-copy">
+                    <p class="home-kicker">Visual demonstration</p>
+                    <h2>AI recognition</h2>
+                    <p class="ai-status" id="aiStatus">Analyzing sign…</p>
+                    <p class="ai-detected" id="aiDetected"><span>Sign detected</span><strong>Hello</strong></p>
+                    <p class="ai-footnote">This sequence is illustrated. It is not reading a sign from the camera.</p>
+                </div>
+            </div>
+
+            <div class="home-layer scene-lang">
+                <div class="lang-head">
+                    <p class="home-kicker">Translation</p>
+                    <h2>Hello</h2>
+                </div>
+                <div class="lang-stage">
+                    <article class="lang-card parallax" data-depth="6">
+                        <h3>Bahasa Melayu</h3>
+                        <p class="lang-word">Helo</p>
+                    </article>
+                    <article class="lang-card parallax" data-depth="8">
+                        <h3>English</h3>
+                        <p class="lang-word">Hello</p>
+                    </article>
+                    <article class="lang-card parallax" data-depth="7">
+                        <h3>中文</h3>
+                        <p class="lang-word">你好</p>
+                    </article>
+                    <article class="lang-card parallax" data-depth="5">
+                        <h3>தமிழ்</h3>
+                        <p class="lang-word">வணக்கம்</p>
+                    </article>
+                    <article class="lang-card parallax" data-depth="6">
+                        <h3>Español</h3>
+                        <p class="lang-word">Hola</p>
+                    </article>
+                    <article class="lang-card parallax" data-depth="9">
+                        <h3>Français</h3>
+                        <p class="lang-word">Bonjour</p>
+                    </article>
+                    <article class="lang-card parallax" data-depth="7">
+                        <h3>日本語</h3>
+                        <p class="lang-word">こんにちは</p>
+                    </article>
+                    <article class="lang-card parallax" data-depth="5">
+                        <h3>العربية</h3>
+                        <p class="lang-word">مرحبا</p>
+                    </article>
+                </div>
+            </div>
+
+            <div class="home-layer scene-net">
+                <div class="net-copy">
+                    <p class="home-kicker">Multilingual</p>
+                    <h2>One sign, many languages</h2>
+                    <p class="net-more">English, Malay, Chinese, Tamil, Arabic, Spanish, French, Japanese, and more.</p>
+                </div>
+                <svg class="net-svg" viewBox="0 0 640 440" role="img" aria-label="SignBridge connected to many spoken languages">
+                    <path class="net-path" d="M320 214 L320 78"></path>
+                    <path class="net-path" d="M320 214 L108 214"></path>
+                    <path class="net-path" d="M320 214 L532 214"></path>
+                    <path class="net-path" d="M320 214 L320 360"></path>
+                    <circle class="net-pulse" r="5" cx="320" cy="214"></circle>
+                    <g class="net-node net-core">
+                        <circle cx="320" cy="214" r="36"></circle>
+                        <text x="320" y="210">Sign</text>
+                        <text x="320" y="226">Bridge</text>
+                    </g>
+                    <g class="net-node">
+                        <circle cx="320" cy="56" r="28"></circle>
+                        <text x="320" y="60">日本語</text>
+                    </g>
+                    <g class="net-node">
+                        <circle cx="84" cy="214" r="28"></circle>
+                        <text x="84" y="218">ES</text>
+                    </g>
+                    <g class="net-node">
+                        <circle cx="556" cy="214" r="28"></circle>
+                        <text x="556" y="218">AR</text>
+                    </g>
+                    <g class="net-node">
+                        <circle cx="320" cy="384" r="28"></circle>
+                        <text x="320" y="388">தமிழ்</text>
+                    </g>
+                </svg>
+            </div>
+
+            <div class="home-layer scene-bridge">
+                <div class="photo-live photo-live-bridge">
+                    <img class="scene-photo" src="images/sign-bridge.png?v=3" alt="A luminous glass bridge in the dark.">
+                    <span class="bridge-light" aria-hidden="true"></span>
+                    <span class="motes" aria-hidden="true"></span>
+                    <span class="photo-sheen" aria-hidden="true"></span>
+                </div>
+                <div class="scene-scrim" aria-hidden="true"></div>
+                <div class="meet-frame" aria-hidden="true"></div>
+                <div class="bridge-copy">
+                    <p class="bridge-step">Sign</p>
+                    <p class="bridge-step">Bridge</p>
+                    <p class="bridge-step">Connect</p>
+                </div>
+                <div class="bridge-board">
+                    <p class="bridge-end left">Malaysian Sign Language</p>
+                    <svg class="bridge-svg" viewBox="0 0 760 220" aria-hidden="true">
+                        <path id="bridgePath" d="M70 110 C 220 110, 280 40, 380 110 S 560 180, 690 110"></path>
+                        <circle id="bridgePulse" r="6" cx="70" cy="110"></circle>
+                    </svg>
+                    <div class="bridge-langs" aria-hidden="true">
+                        <span>EN</span>
+                        <span>BM</span>
+                        <span>中文</span>
+                        <span>TA</span>
+                        <span>ES</span>
+                        <span>JA</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <section class="home-block home-product" id="homeProduct" aria-labelledby="productTitle">
+        <div class="home-block-inner product-layout">
+            <div>
+                <p class="home-kicker">Product</p>
+                <h2 id="productTitle">See SignBridge in action.</h2>
+                <p class="home-lead">The Translate page is where the camera actually runs. This panel shows the shape of that screen: a gesture in frame, a detected word, and that word in the language you choose.</p>
+            </div>
+            <div class="product-ui" aria-label="Demonstration of the translation screen">
+                <div class="product-cam">
+                    <div class="product-cam-top">
+                        <span class="product-dot" aria-hidden="true"></span>
+                        <span>Camera</span>
+                    </div>
+                    <svg class="product-hand" viewBox="0 0 200 240" aria-hidden="true">
+                        <g fill="currentColor">
+                            <rect x="72" y="170" width="56" height="58" rx="24"></rect>
+                            <rect x="54" y="96" width="92" height="96" rx="38"></rect>
+                            <rect x="60" y="34" width="20" height="80" rx="10"></rect>
+                            <rect x="86" y="16" width="20" height="96" rx="10"></rect>
+                            <rect x="112" y="26" width="20" height="86" rx="10"></rect>
+                            <rect x="136" y="46" width="18" height="68" rx="9"></rect>
+                            <rect x="34" y="108" width="36" height="20" rx="10" transform="rotate(-32 52 118)"></rect>
+                        </g>
+                    </svg>
+                    <span class="product-scan" aria-hidden="true"></span>
+                    <p>Scanning BIM gesture…</p>
+                </div>
+                <div class="product-readout">
+                    <p class="home-kicker">Detected sign</p>
+                    <p class="product-word">Hello</p>
+                    <label class="product-lang" for="productLang">Output language</label>
+                    <select id="productLang" aria-controls="demoLine"></select>
+                    <p class="product-line" id="demoLine" role="status">Hello</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="home-block home-features" aria-labelledby="featureTitle">
+        <div class="home-block-inner">
+            <p class="home-kicker">Product</p>
+            <h2 id="featureTitle">Built for communication.</h2>
+            <div class="feat-grid">
+                <article class="feat-card feat-wide">
+                    <p class="feat-index">01</p>
+                    <h3>AI sign recognition</h3>
+                    <p>On Translate, the camera looks for hands and matches signs in the vocabulary this version includes. The story above is only a picture of that step.</p>
+                </article>
+                <article class="feat-card">
+                    <p class="feat-index">02</p>
+                    <h3>Multilingual translation</h3>
+                    <p>A recognised sign is written in the language you choose, including Malay, Chinese, Tamil, Arabic, Spanish, French, Japanese, and others.</p>
+                </article>
+                <article class="feat-card">
+                    <p class="feat-index">03</p>
+                    <h3>Text-to-speech</h3>
+                    <p>Hear the English translation spoken from the camera screen.</p>
+                </article>
+                <article class="feat-card">
+                    <p class="feat-index">04</p>
+                    <h3>Learn BIM</h3>
+                    <p>Open the sign list, hear the word, and read how each supported sign is formed.</p>
+                    <button type="button" class="feat-link" data-page="learn">Open Learn</button>
+                </article>
+                <article class="feat-card">
+                    <p class="feat-index">05</p>
+                    <h3>Translation history</h3>
+                    <p>Translations are meant to stay available so a conversation can be read again later.</p>
+                </article>
+                <article class="feat-card">
+                    <p class="feat-index">06</p>
+                    <h3>Accessible interface</h3>
+                    <p>Large type, keyboard access, and a reduced-motion path through this page.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="home-cta" aria-labelledby="ctaTitle">
+        <div class="home-cta-inner">
+            <h2 id="ctaTitle">Communication should have no barriers.</h2>
+            <p>SignBridge carries a recognised sign into many spoken languages.</p>
+            <button type="button" class="home-cta-btn" data-page="translate">Start translating <span class="arrow" aria-hidden="true">→</span></button>
+        </div>
+    </section>
+</section>
+
+<main class="sb-stage sb-page" id="pageTranslate" data-page-view="translate" hidden>
+    <section class="sb-cam-panel" aria-label="Camera">
+        <div class="sb-cam-frame" id="cameraStage">
+            <div class="sb-cam-label">
+                <span class="sb-live-dot" id="liveDot"></span>
+                <span id="camLabelText">Live camera</span>
+            </div>
+            <video id="sbVideo" playsinline muted></video>
+            <canvas id="sbOverlay"></canvas>
+            <div class="sb-cam-off show" id="cameraOff">Press the camera button to start translating</div>
+            <div class="sb-cue" id="cueA" hidden></div>
+            <div class="sb-cue sb-cue-b" id="cueB" hidden></div>
+            <div class="sb-hold" id="holdRing" hidden>
+                <span></span>
+                <em>Wait</em>
+            </div>
+
+            <div class="sb-cam-tools" aria-label="Camera controls">
+                <button type="button" class="sb-nav-btn" id="btnClearSign" title="Clear translation">Clear</button>
+                <button type="button" class="sb-nav-btn sb-nav-primary sb-icon-btn" id="btnCamToggle" title="Turn camera on" aria-label="Turn camera on">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 10l4.5-3v7"/><rect x="3" y="7" width="12" height="10" rx="2"/><path d="M3 3l18 18"/></svg>
+                </button>
+                <button type="button" class="sb-nav-btn sb-icon-btn" id="btnSpeak" title="Speak translation" aria-label="Speak translation">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/><path d="M8 21h8"/></svg>
+                </button>
+                <button type="button" class="sb-nav-btn is-practice-only" id="btnReplay" title="Replay demo" hidden>Replay</button>
+                <button type="button" class="sb-nav-btn is-practice-only" id="btnSkip" title="Next sign" hidden>Next</button>
+                <button type="button" class="sb-nav-btn is-practice-only" id="btnNext" title="Next" hidden></button>
+            </div>
+            <!-- Big on-camera translation text -->
+            <div class="sb-caption" id="captionBar" aria-live="polite">
+                <p class="sb-caption-kicker">Translation</p>
+                <p class="sb-caption-text" id="sentenceBox">Sign to see the translation here…</p>
+            </div>
+        </div>
+        <p class="sb-cam-help" id="camHelp">Sign toward the camera. The text below updates automatically.</p>
+    </section>
+
+    <aside class="sb-side">
+        <label class="sb-kicker" for="outLang">Output language</label>
+        <select id="outLang" class="sb-out-lang"></select>
+        <div class="sb-panel-translate" id="panelTranslate">
+            <div class="sb-guess-block">
+                <p class="sb-kicker">Now recognising</p>
+                <h2 class="sb-live-guess" id="liveGuess">—</h2>
+                <p class="sb-live-meta" id="liveGuessMeta">Waiting for hands…</p>
+                <div class="sb-conf-track" aria-hidden="true"><span class="sb-conf-bar" id="confBar"></span></div>
+            </div>
+
+            <div class="sb-sentence-block">
+                <p class="sb-kicker">Full translation</p>
+                <p class="sb-sentence" id="sentenceBoxSide">Sign to see the translation here…</p>
+                <div class="sb-chips" id="signChips"></div>
+            </div>
+
+            <div class="sb-clarify" id="clarifyBox">
+                <p class="sb-kicker">Did you mean?</p>
+                <div class="sb-clarify-chips" id="clarifyChips"></div>
+            </div>
+
+            <div class="sb-vocab-hint">
+                <p class="sb-kicker">Supported ASL signs</p>
+                <p class="sb-vocab-line" id="vocabLine"></p>
+            </div>
+        </div>
+
+        <div class="sb-panel-practice" id="panelPractice" hidden>
+            <div class="sb-practice-heading">
+                <div class="sb-level-badge" id="levelBadge">Level 4</div>
+                <p class="sb-practice-meta" id="lessonMeta">Sign 3 of 6</p>
+                <h1 class="sb-practice-word" id="nowSigning">Coat</h1>
+            </div>
+            <div class="sb-demo-panel">
+                <div class="sb-demo-glow" aria-hidden="true"></div>
+                <canvas id="sbAvatar"></canvas>
+                <p class="sb-demo-hint" id="howHint">Watch the model, then copy the ASL sign.</p>
+            </div>
+        </div>
+    </aside>
+</main>
+
+<section class="sb-page sb-page-learn" id="pageLearn" data-page-view="learn" hidden>
+    <div class="sb-page-inner">
+        <p class="sb-kicker">Learn</p>
+        <h1 class="sb-hero-title">ASL signs this app recognises</h1>
+        <div class="sb-card-grid" id="learnGrid"></div>
+    </div>
+</section>
+
+<section class="sb-page sb-page-emergency" id="pageEmergency" data-page-view="emergency" hidden>
+    <div class="sb-page-inner">
+        <p class="sb-kicker">Emergency</p>
+        <h1 class="sb-hero-title">Urgent signs</h1>
+        <p class="sb-hero-lead">These phrases are for showing to someone nearby. For a real emergency, contact your local emergency services.</p>
+        <div class="sb-card-grid" id="emergencyGrid"></div>
+    </div>
+</section>
+
+<div class="sb-feedback" id="feedbackPill" hidden>
+    <span id="feedbackText">Excellent!</span>
+</div>
+
+<div id="sbToast" class="sb-toast"></div>
+
+<div class="sb-hidden" hidden aria-hidden="true">
+    <button class="sb-tab active" data-tab="speech"></button>
+    <section class="sb-panel active" data-panel="speech"></section>
+    <div id="cameraIdle"></div>
+    <span id="liveChip"></span>
+    <button id="btnStartCam"></button>
+    <button id="btnStopCam"></button>
+    <button id="btnSignText"></button>
+    <button id="btnStopSign"></button>
+    <button id="btnListen"></button>
+    <span id="micHint"></span>
+    <input id="speechText">
+    <div id="heardBox"><span id="heardLabel"></span><div id="heardText"></div></div>
+    <div id="signLog"></div>
+    <div id="speechLog"></div>
+    <div id="quickPhrases"></div>
+    <div id="guideGrid"></div>
+    <video id="sbCalVideo"></video>
+    <canvas id="sbCalOverlay"></canvas>
+    <div id="calIdle"></div>
+    <button id="btnCalStart"></button>
+    <button id="btnCalCapture"></button>
+    <button id="btnCalReset"></button>
+    <button id="btnCalPrev"></button>
+    <button id="btnCalNext"></button>
+    <div id="calSignName"></div>
+    <div id="calHint"></div>
+    <span id="calBar"></span>
+    <p id="calSummary"></p>
+    <div id="callTimer"></div>
+</div>
+
+<script>window.CC_SIGNBRIDGE = { userId: 'local', mode: 'translate', dialect: 'ASL' };</script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js" crossorigin="anonymous"></script>
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script src="languages.js?v=1"></script>
+<script src="signbridge.js?v=9"></script>
+<script src="home.js?v=16"></script>
+</body>
+</html>
