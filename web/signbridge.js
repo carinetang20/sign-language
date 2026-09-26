@@ -4,6 +4,13 @@
 (function () {
     'use strict';
 
+    document.addEventListener('click', function (event) {
+        var btn = event.target.closest('[data-page]');
+        if (!btn) return;
+        event.preventDefault();
+        showPage(btn.getAttribute('data-page'));
+    });
+
     var boot = window.CC_SIGNBRIDGE || {};
     var profileKey = 'cc-signbridge-profile-' + String(boot.userId || 'guest');
 
@@ -149,7 +156,8 @@
         practiceMatch: 0,
         practiceDone: false,
         lastCueAt: 0,
-        camTracking: false
+        camTracking: false,
+        userWantsCamera: false
     };
 
     function $(id) { return document.getElementById(id); }
@@ -415,29 +423,70 @@
         return scores;
     }
 
+    function outputLangId() {
+        var sel = $('outLang');
+        if (sel && sel.value) return sel.value;
+        try {
+            return localStorage.getItem('sb-out-lang') || 'en';
+        } catch (err) {
+            return 'en';
+        }
+    }
+
+    function outputLang() {
+        var pack = window.SB_LANGS;
+        var id = outputLangId();
+        if (!pack) return { id: 'en', speech: 'en-US' };
+        var i;
+        for (i = 0; i < pack.list.length; i++) {
+            if (pack.list[i].id === id) return pack.list[i];
+        }
+        return pack.list[0];
+    }
+
+    function glossOf(id, lang) {
+        var pack = window.SB_LANGS;
+        var row = pack && pack.gloss && pack.gloss[id];
+        if (row && row[lang]) return row[lang];
+        var item = vocabById(id);
+        return item ? item.speak : id;
+    }
+
+    function phraseLine(keys, lang) {
+        var pack = window.SB_LANGS;
+        var row = pack && pack.phrases && pack.phrases[keys.join('|')];
+        if (row && row[lang]) return row[lang];
+        return '';
+    }
+
     function expandSentence(ids) {
         if (!ids.length) return '';
+        var lang = outputLangId();
         var best = null;
         var bestLen = 0;
-        for (var p = 0; p < PHRASES.length; p++) {
+        var p;
+        for (p = 0; p < PHRASES.length; p++) {
             var keys = PHRASES[p].keys;
             if (keys.length > ids.length) continue;
             var ok = true;
-            for (var k = 0; k < keys.length; k++) {
+            var k;
+            for (k = 0; k < keys.length; k++) {
                 if (ids[k] !== keys[k]) { ok = false; break; }
             }
             if (ok && keys.length > bestLen) {
-                best = PHRASES[p].text;
+                best = PHRASES[p];
                 bestLen = keys.length;
             }
         }
-        if (best && bestLen === ids.length) return best;
-
-        var words = ids.map(function (id) {
-            var v = vocabById(id);
-            return v ? v.speak : id;
-        });
-        var joined = words.join(' ');
+        if (best && bestLen === ids.length) {
+            var phrase = phraseLine(best.keys, lang);
+            if (phrase) return phrase;
+        }
+        var words = ids.map(function (id) { return glossOf(id, lang); });
+        var tight = lang === 'zh' || lang === 'ja';
+        var joined = words.join(tight ? '' : ' ');
+        if (!joined) return '';
+        if (tight) return joined;
         return joined.charAt(0).toUpperCase() + joined.slice(1) + (joined.indexOf('?') >= 0 ? '' : '.');
     }
 
@@ -445,8 +494,15 @@
         if (!state.ttsOn || !text || !window.speechSynthesis) return;
         window.speechSynthesis.cancel();
         var u = new SpeechSynthesisUtterance(text);
+        var lang = outputLang();
         u.rate = 0.95;
-        u.lang = 'en-US';
+        u.lang = lang.speech || 'en-US';
+        var voices = window.speechSynthesis.getVoices();
+        var code = (lang.speech || 'en').slice(0, 2).toLowerCase();
+        var match = voices.filter(function (voice) {
+            return voice.lang && voice.lang.toLowerCase().indexOf(code) === 0;
+        })[0];
+        if (match) u.voice = match;
         window.speechSynthesis.speak(u);
     }
 
@@ -538,8 +594,8 @@
         pushLog('signLog', fromClarify ? 'Corrected' : 'Recognised', label + ' (' + Math.round(conf * 100) + '%)');
         renderSentence();
         setGuess(label, 'Added to translation', conf);
-        if (boot.mode === 'translate' && item && item.speak) {
-            speak(item.speak);
+        if (boot.mode === 'translate' && item) {
+            speak(glossOf(id, outputLangId()));
         }
         placeCue($('cueA'), 0.5, 0.18, label);
         clearTimeout(commitSign._cue);
@@ -855,6 +911,7 @@
     }
 
     async function startCamera(videoEl, overlayEl, idleEl, liveEl, onLandmarks) {
+        if (!state.userWantsCamera) return;
         stopCamera();
         var hands = await createHands();
         var stream = await navigator.mediaDevices.getUserMedia({
@@ -1585,6 +1642,25 @@
         rec.start();
     }
 
+    var MIC_ON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>';
+    var MIC_OFF = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 10 0"/><path d="M12 18v3"/><path d="M4 4l16 16"/></svg>';
+    var CAM_ON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 10l4.5-3v10L15 14"/><rect x="3" y="7" width="12" height="10" rx="2"/></svg>';
+    var CAM_OFF = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 10l4.5-3v7"/><rect x="3" y="7" width="12" height="10" rx="2"/><path d="M3 3l18 18"/></svg>';
+
+    function setMicIcon(on) {
+        var btn = $('btnMuteTts');
+        if (!btn) return;
+        btn.innerHTML = on ? MIC_ON : MIC_OFF;
+        btn.setAttribute('aria-label', on ? 'Mute microphone' : 'Unmute microphone');
+    }
+
+    function setCamIcon(on) {
+        var btn = $('btnCamToggle');
+        if (!btn) return;
+        btn.innerHTML = on ? CAM_ON : CAM_OFF;
+        btn.setAttribute('aria-label', on ? 'Turn camera off' : 'Turn camera on');
+    }
+
     function wireUi() {
         document.querySelectorAll('.sb-tab').forEach(function (btn) {
             btn.addEventListener('click', function () {
@@ -1606,12 +1682,14 @@
             $('btnStartCam').disabled = false;
             $('btnStopCam').disabled = true;
         });
-        $('btnMuteTts').addEventListener('click', function () {
-            state.ttsOn = !state.ttsOn;
-            $('btnMuteTts').innerHTML = state.ttsOn
-                ? '<i class="bi bi-volume-up"></i> Voice on'
-                : '<i class="bi bi-volume-mute"></i> Voice off';
-        });
+        var muteBtn = $('btnMuteTts');
+        if (muteBtn) {
+            muteBtn.addEventListener('click', function () {
+                state.ttsOn = !state.ttsOn;
+                setMicIcon(state.ttsOn);
+                toast(state.ttsOn ? 'Microphone on' : 'Microphone muted');
+            });
+        }
         $('btnSpeak').addEventListener('click', function () {
             speak(expandSentence(state.committed));
         });
@@ -1711,31 +1789,141 @@
                 state.camTracking = true;
                 if ($('cameraOff')) $('cameraOff').classList.remove('show');
                 if ($('liveDot')) $('liveDot').classList.add('on');
+                setCamIcon(true);
             } catch (err) {
+                state.userWantsCamera = false;
+                state.camTracking = false;
+                stopCamera();
                 if ($('cameraOff')) $('cameraOff').classList.add('show');
                 if ($('liveDot')) $('liveDot').classList.remove('on');
+                setCamIcon(false);
                 toast(err.message || 'Allow the camera to translate signs.');
             }
         }
         state.startLiveCam = startLiveCam;
 
         var camBtn = $('btnCamToggle');
+        setCamIcon(false);
         if (camBtn) {
             camBtn.addEventListener('click', function () {
-                if (state.stream) {
+                if (state.stream || state.userWantsCamera) {
+                    state.userWantsCamera = false;
                     stopCamera();
                     state.camTracking = false;
                     if ($('cameraOff')) $('cameraOff').classList.add('show');
                     if ($('liveDot')) $('liveDot').classList.remove('on');
+                    setCamIcon(false);
                 } else {
+                    state.userWantsCamera = true;
                     startLiveCam();
                 }
             });
         }
 
-        setAppMode(boot.mode === 'practice' ? 'practice' : 'translate');
-        startLiveCam();
+        renderLearn();
+        renderEmergency();
+        initOutputLang();
+        showPage('home');
         window.addEventListener('beforeunload', stopCamera);
+    }
+
+    function initOutputLang() {
+        var sel = $('outLang');
+        var pack = window.SB_LANGS;
+        if (!sel || !pack) return;
+        sel.innerHTML = '';
+        pack.list.forEach(function (lang) {
+            var option = document.createElement('option');
+            option.value = lang.id;
+            option.textContent = lang.label;
+            sel.appendChild(option);
+        });
+        var saved = 'en';
+        try { saved = localStorage.getItem('sb-out-lang') || 'en'; } catch (err) { saved = 'en'; }
+        sel.value = pack.gloss.HELLO[saved] ? saved : 'en';
+        sel.addEventListener('change', function () {
+            try { localStorage.setItem('sb-out-lang', sel.value); } catch (err) { /* ignore */ }
+            renderSentence();
+        });
+    }
+
+    function showPage(page) {
+        if (page !== 'home') {
+            window.scrollTo(0, 0);
+            document.dispatchEvent(new CustomEvent('sb-page', { detail: { page: page } }));
+        }
+        document.body.setAttribute('data-page', page);
+        document.querySelectorAll('.sb-nav-link').forEach(function (link) {
+            link.classList.toggle('is-active', link.getAttribute('data-page') === page);
+        });
+        document.querySelectorAll('.sb-page').forEach(function (section) {
+            var view = section.getAttribute('data-page-view');
+            var on = view === page || (view === 'translate' && page === 'practice');
+            section.hidden = !on;
+        });
+        var keepCam = (page === 'translate' || page === 'practice') && state.userWantsCamera;
+        if (!keepCam) {
+            state.userWantsCamera = false;
+            stopCamera();
+            state.camTracking = false;
+            if ($('cameraOff')) $('cameraOff').classList.add('show');
+            if ($('liveDot')) $('liveDot').classList.remove('on');
+            setCamIcon(false);
+        }
+        if (page === 'translate' || page === 'practice') {
+            setAppMode(page);
+        }
+        if (page === 'home') {
+            window.scrollTo(0, 0);
+            document.dispatchEvent(new CustomEvent('sb-page', { detail: { page: page } }));
+        }
+    }
+
+    function renderLearn() {
+        var grid = $('learnGrid');
+        if (!grid) return;
+        grid.innerHTML = '';
+        VOCAB.forEach(function (sign) {
+            var card = document.createElement('article');
+            card.className = 'sb-sign-card';
+            var title = document.createElement('h2');
+            title.textContent = titleCase(sign.label);
+            var how = document.createElement('p');
+            how.textContent = sign.how;
+            var speak = document.createElement('button');
+            speak.type = 'button';
+            speak.textContent = 'Hear it';
+            speak.addEventListener('click', function () { playText(sign.speak); });
+            card.appendChild(title);
+            card.appendChild(how);
+            card.appendChild(speak);
+            grid.appendChild(card);
+        });
+    }
+
+    function renderEmergency() {
+        var grid = $('emergencyGrid');
+        if (!grid) return;
+        var ids = ['EMERGENCY', 'HELP', 'STOP', 'SORRY', 'WATER'];
+        grid.innerHTML = '';
+        ids.forEach(function (id) {
+            var sign = vocabById(id);
+            if (!sign) return;
+            var card = document.createElement('article');
+            card.className = 'sb-sign-card';
+            var title = document.createElement('h2');
+            title.textContent = titleCase(sign.label);
+            var how = document.createElement('p');
+            how.textContent = sign.how;
+            var speak = document.createElement('button');
+            speak.type = 'button';
+            speak.textContent = 'Hear it';
+            speak.addEventListener('click', function () { playText(sign.speak); });
+            card.appendChild(title);
+            card.appendChild(how);
+            card.appendChild(speak);
+            grid.appendChild(card);
+        });
     }
 
     function fillVocabLine() {
@@ -1765,14 +1953,13 @@
                 ? 'Copy the ASL demo on the right. Hold the sign to score.'
                 : 'Sign toward the camera. Translation updates automatically.';
         }
-        if ($('cameraOff')) {
+        if ($('cameraOff') && !state.stream) {
             $('cameraOff').textContent = mode === 'practice'
-                ? 'Allow camera to practice ASL'
-                : 'Allow camera to start translating';
+                ? 'Press the camera button to practice'
+                : 'Press the camera button to start translating';
         }
 
-        // Restart camera with the right hand handler
-        if (state.stream && state.startLiveCam) {
+        if (state.userWantsCamera && state.startLiveCam) {
             stopCamera();
             state.startLiveCam();
         }
