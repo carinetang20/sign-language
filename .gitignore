@@ -49,6 +49,17 @@ obj/
 # API secrets — never commit real keys
 secrets.properties
 api_keys.properties
+.env
+
+# Node (not used by the current server, kept out of the repo)
+node_modules/
+
+# Python
+__pycache__/
+*.pyc
+
+# Local SignBridge SQLite database
+data/
 
 # Kotlin
 .kotlin/

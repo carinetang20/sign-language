@@ -6,10 +6,45 @@
 
     document.addEventListener('click', function (event) {
         var btn = event.target.closest('[data-page]');
-        if (!btn) return;
+        if (!btn || btn === document.body) return;
         event.preventDefault();
-        showPage(btn.getAttribute('data-page'));
+        var page = btn.getAttribute('data-page');
+        if (page === 'learn') closeLearnGroup();
+        showPage(page);
     });
+
+    var BIM_SIGNS = {
+        hello: 'Hello',
+        thank_you: 'Thank You',
+        yes: 'Yes',
+        no: 'No',
+        help: 'Help',
+        sorry: 'Sorry',
+        please: 'Please',
+        water: 'Water',
+        food: 'Food',
+        hospital: 'Hospital',
+        school: 'School',
+        home: 'Home',
+        emergency: 'Emergency',
+        good: 'Good',
+        need: 'Need',
+        stop: 'Stop'
+    };
+    var CLASS_TO_GLOSS = {
+        hello: 'HELLO',
+        thank_you: 'THANK_YOU',
+        yes: 'YES',
+        no: 'NO',
+        help: 'HELP',
+        sorry: 'SORRY',
+        please: 'PLEASE',
+        water: 'WATER',
+        food: 'FOOD',
+        emergency: 'EMERGENCY',
+        good: 'GOOD',
+        stop: 'STOP'
+    };
 
     var boot = window.CC_SIGNBRIDGE || {};
     var profileKey = 'cc-signbridge-profile-' + String(boot.userId || 'guest');
@@ -56,6 +91,222 @@
         { id: 'EMERGENCY', label: 'EMERGENCY', speak: 'Emergency', how: 'ASL: both open hands wave urgently.', twoHands: 'both-open-wave', fingers: [1, 1, 1, 1, 1], motion: 'wave' },
         { id: 'TIME', label: 'TIME', speak: 'time', how: 'ASL: tap the wrist (watch) with the index finger.', twoHands: 'tap-wrist' },
         { id: 'COAT', label: 'COAT', speak: 'coat', how: 'ASL: both A-hands near the shoulders, pull down and in as if putting on a coat.', fingers: [0, 0, 0, 0, 0], motion: 'pull', twoHands: 'both-fist' }
+    ];
+
+    /* Learn page categories. Extra words are meanings, not handshape instructions. */
+    var LEARN_GROUPS = [
+        {
+            id: 'greetings',
+            label: 'Greetings',
+            image: 'images/learn/learn-greetings.jpg',
+            blurb: 'Start and close a conversation politely.',
+            words: [
+                { id: 'HELLO', label: 'Hello', speak: 'Hello' },
+                { id: 'GOODBYE', label: 'Goodbye', speak: 'Goodbye' },
+                { id: 'GOOD_MORNING', label: 'Good morning', speak: 'Good morning', note: 'A greeting for the morning.' },
+                { id: 'GOOD_NIGHT', label: 'Good night', speak: 'Good night', note: 'A greeting when the day is ending.' },
+                { id: 'HOW_ARE_YOU', label: 'How are you', speak: 'How are you', note: 'Ask how someone is.' },
+                { id: 'THANK_YOU', label: 'Thank you', speak: 'Thank you' },
+                { id: 'PLEASE', label: 'Please', speak: 'Please' },
+                { id: 'SORRY', label: 'Sorry', speak: 'Sorry' },
+                { id: 'EXCUSE_ME', label: 'Excuse me', speak: 'Excuse me', note: 'Get attention, or pass someone politely.' },
+                { id: 'WELCOME', label: 'Welcome', speak: 'Welcome', note: 'A warm reply when someone arrives or thanks you.' }
+            ]
+        },
+        {
+            id: 'safety',
+            label: 'Help & safety',
+            image: 'images/learn/learn-help.jpg',
+            blurb: 'Words for asking for help or urgent care.',
+            words: [
+                { id: 'HELP', label: 'Help', speak: 'Help' },
+                { id: 'NEED', label: 'Need', speak: 'Need', note: 'Say that something is necessary.' },
+                { id: 'EMERGENCY', label: 'Emergency', speak: 'Emergency' },
+                { id: 'STOP', label: 'Stop', speak: 'Stop' },
+                { id: 'PAIN', label: 'Pain', speak: 'Pain', note: 'Say that something hurts.' },
+                { id: 'SICK', label: 'Sick', speak: 'Sick', note: 'Say that you feel unwell.' },
+                { id: 'DOCTOR', label: 'Doctor', speak: 'Doctor', note: 'Ask for a doctor.' },
+                { id: 'MEDICINE', label: 'Medicine', speak: 'Medicine', note: 'Ask for medicine.' },
+                { id: 'POLICE', label: 'Police', speak: 'Police', note: 'Ask for the police.' },
+                { id: 'HOSPITAL', label: 'Hospital', speak: 'Hospital', note: 'Ask the way to a hospital.' }
+            ]
+        },
+        {
+            id: 'needs',
+            label: 'Daily needs',
+            image: 'images/learn/learn-needs.jpg',
+            blurb: 'Food, water, rest, and things people ask for often.',
+            words: [
+                { id: 'WANT', label: 'Want', speak: 'Want' },
+                { id: 'WATER', label: 'Water', speak: 'Water' },
+                { id: 'FOOD', label: 'Food', speak: 'Food' },
+                { id: 'HUNGRY', label: 'Hungry', speak: 'Hungry', note: 'Say that you need food.' },
+                { id: 'THIRSTY', label: 'Thirsty', speak: 'Thirsty', note: 'Say that you need a drink.' },
+                { id: 'BATHROOM', label: 'Bathroom', speak: 'Bathroom' },
+                { id: 'PHONE', label: 'Phone', speak: 'Phone' },
+                { id: 'MONEY', label: 'Money', speak: 'Money', note: 'Talk about payment or cash.' },
+                { id: 'SLEEP', label: 'Sleep', speak: 'Sleep', note: 'Say that you need to rest.' }
+            ]
+        },
+        {
+            id: 'places',
+            label: 'Places',
+            image: 'images/learn/learn-places.jpg',
+            blurb: 'Places people ask for in a town.',
+            words: [
+                { id: 'HOME', label: 'Home', speak: 'Home', note: 'Talk about home, or ask to go home.' },
+                { id: 'SCHOOL', label: 'School', speak: 'School', note: 'Ask the way to a school.' },
+                { id: 'LIBRARY', label: 'Library', speak: 'Library' },
+                { id: 'MARKET', label: 'Market', speak: 'Market', note: 'Ask the way to a market.' },
+                { id: 'WORK', label: 'Work', speak: 'Work', note: 'Talk about a job or workplace.' },
+                { id: 'STATION', label: 'Station', speak: 'Station', note: 'Ask the way to a bus or train station.' }
+            ]
+        },
+        {
+            id: 'people',
+            label: 'People',
+            image: 'images/learn/learn-people.jpg',
+            blurb: 'People and relationships.',
+            words: [
+                { id: 'I', label: 'I', speak: 'I' },
+                { id: 'YOU', label: 'You', speak: 'You' },
+                { id: 'NAME', label: 'Name', speak: 'Name' },
+                { id: 'FRIEND', label: 'Friend', speak: 'Friend', note: 'Talk about a friend.' },
+                { id: 'MOTHER', label: 'Mother', speak: 'Mother', note: 'Talk about mother.' },
+                { id: 'FATHER', label: 'Father', speak: 'Father', note: 'Talk about father.' },
+                { id: 'FAMILY', label: 'Family', speak: 'Family', note: 'Talk about family.' },
+                { id: 'TEACHER', label: 'Teacher', speak: 'Teacher', note: 'Ask for a teacher.' }
+            ]
+        },
+        {
+            id: 'answers',
+            label: 'Questions',
+            image: 'images/learn/learn-questions.jpg',
+            blurb: 'Short answers and the questions that follow them.',
+            words: [
+                { id: 'YES', label: 'Yes', speak: 'Yes' },
+                { id: 'NO', label: 'No', speak: 'No' },
+                { id: 'OK', label: 'OK', speak: 'OK' },
+                { id: 'GOOD', label: 'Good', speak: 'Good' },
+                { id: 'BAD', label: 'Bad', speak: 'Bad' },
+                { id: 'UNDERSTAND', label: 'Understand', speak: 'Understand' },
+                { id: 'REPEAT', label: 'Again', speak: 'Again' },
+                { id: 'WHERE', label: 'Where', speak: 'Where' },
+                { id: 'WHAT', label: 'What', speak: 'What' },
+                { id: 'WHO', label: 'Who', speak: 'Who', note: 'Ask which person.' },
+                { id: 'WHEN', label: 'When', speak: 'When', note: 'Ask about a time.' },
+                { id: 'WHY', label: 'Why', speak: 'Why', note: 'Ask for a reason.' },
+                { id: 'TIME', label: 'Time', speak: 'Time' }
+            ]
+        },
+        {
+            id: 'feelings',
+            label: 'Feelings',
+            image: 'images/learn/learn-feelings.jpg',
+            blurb: 'Words for how someone feels.',
+            words: [
+                { id: 'HAPPY', label: 'Happy', speak: 'Happy', note: 'Say that you feel glad.' },
+                { id: 'SAD', label: 'Sad', speak: 'Sad', note: 'Say that you feel unhappy.' },
+                { id: 'ANGRY', label: 'Angry', speak: 'Angry', note: 'Say that you feel upset.' },
+                { id: 'TIRED', label: 'Tired', speak: 'Tired', note: 'Say that you need rest.' },
+                { id: 'SCARED', label: 'Scared', speak: 'Scared', note: 'Say that you feel afraid.' },
+                { id: 'LOVE', label: 'Love', speak: 'Love' },
+                { id: 'GOOD', label: 'Good', speak: 'Good' },
+                { id: 'BAD', label: 'Bad', speak: 'Bad' },
+                { id: 'FINE', label: 'Fine', speak: 'Fine', note: 'Say that you are all right.' },
+                { id: 'CONFUSED', label: 'Confused', speak: 'Confused', note: 'Say that you do not understand yet.' }
+            ]
+        },
+        {
+            id: 'time',
+            label: 'Time',
+            image: 'images/learn/learn-time.jpg',
+            blurb: 'Words for days, hours, and when something happens.',
+            words: [
+                { id: 'TIME', label: 'Time', speak: 'Time' },
+                { id: 'TODAY', label: 'Today', speak: 'Today', note: 'Talk about this day.' },
+                { id: 'TOMORROW', label: 'Tomorrow', speak: 'Tomorrow', note: 'Talk about the next day.' },
+                { id: 'YESTERDAY', label: 'Yesterday', speak: 'Yesterday', note: 'Talk about the day before.' },
+                { id: 'MORNING', label: 'Morning', speak: 'Morning', note: 'Talk about the early part of the day.' },
+                { id: 'NIGHT', label: 'Night', speak: 'Night', note: 'Talk about the evening or night.' },
+                { id: 'NOW', label: 'Now', speak: 'Now', note: 'Say that something is happening at this moment.' },
+                { id: 'LATER', label: 'Later', speak: 'Later', note: 'Say that something will happen after now.' },
+                { id: 'WEEK', label: 'Week', speak: 'Week', note: 'Talk about a week.' },
+                { id: 'YEAR', label: 'Year', speak: 'Year', note: 'Talk about a year.' }
+            ]
+        },
+        {
+            id: 'numbers',
+            label: 'Numbers',
+            image: 'images/learn/learn-numbers.jpg',
+            blurb: 'Count from one to ten.',
+            words: [
+                { id: 'ONE', label: 'One', speak: 'One', note: 'The number 1.' },
+                { id: 'TWO', label: 'Two', speak: 'Two', note: 'The number 2.' },
+                { id: 'THREE', label: 'Three', speak: 'Three', note: 'The number 3.' },
+                { id: 'FOUR', label: 'Four', speak: 'Four', note: 'The number 4.' },
+                { id: 'FIVE', label: 'Five', speak: 'Five', note: 'The number 5.' },
+                { id: 'SIX', label: 'Six', speak: 'Six', note: 'The number 6.' },
+                { id: 'SEVEN', label: 'Seven', speak: 'Seven', note: 'The number 7.' },
+                { id: 'EIGHT', label: 'Eight', speak: 'Eight', note: 'The number 8.' },
+                { id: 'NINE', label: 'Nine', speak: 'Nine', note: 'The number 9.' },
+                { id: 'TEN', label: 'Ten', speak: 'Ten', note: 'The number 10.' }
+            ]
+        },
+        {
+            id: 'colors',
+            label: 'Colours',
+            image: 'images/learn/learn-colors.jpg',
+            blurb: 'Name everyday colours.',
+            words: [
+                { id: 'RED', label: 'Red', speak: 'Red', note: 'The colour red.' },
+                { id: 'BLUE', label: 'Blue', speak: 'Blue', note: 'The colour blue.' },
+                { id: 'GREEN', label: 'Green', speak: 'Green', note: 'The colour green.' },
+                { id: 'YELLOW', label: 'Yellow', speak: 'Yellow', note: 'The colour yellow.' },
+                { id: 'ORANGE', label: 'Orange', speak: 'Orange', note: 'The colour orange.' },
+                { id: 'PINK', label: 'Pink', speak: 'Pink', note: 'The colour pink.' },
+                { id: 'BLACK', label: 'Black', speak: 'Black', note: 'The colour black.' },
+                { id: 'WHITE', label: 'White', speak: 'White', note: 'The colour white.' },
+                { id: 'BROWN', label: 'Brown', speak: 'Brown', note: 'The colour brown.' },
+                { id: 'PURPLE', label: 'Purple', speak: 'Purple', note: 'The colour purple.' }
+            ]
+        },
+        {
+            id: 'school',
+            label: 'School',
+            image: 'images/learn/learn-school.jpg',
+            blurb: 'Words used in class.',
+            words: [
+                { id: 'SCHOOL', label: 'School', speak: 'School', note: 'Ask the way to a school.' },
+                { id: 'TEACHER', label: 'Teacher', speak: 'Teacher', note: 'Ask for a teacher.' },
+                { id: 'STUDENT', label: 'Student', speak: 'Student', note: 'Talk about a learner.' },
+                { id: 'BOOK', label: 'Book', speak: 'Book', note: 'Talk about a book.' },
+                { id: 'CLASS', label: 'Class', speak: 'Class', note: 'Talk about a lesson.' },
+                { id: 'READ', label: 'Read', speak: 'Read', note: 'Say that you want to read.' },
+                { id: 'WRITE', label: 'Write', speak: 'Write', note: 'Say that you want to write.' },
+                { id: 'HOMEWORK', label: 'Homework', speak: 'Homework', note: 'Talk about schoolwork done at home.' },
+                { id: 'EXAM', label: 'Exam', speak: 'Exam', note: 'Talk about a test.' },
+                { id: 'LIBRARY', label: 'Library', speak: 'Library' }
+            ]
+        },
+        {
+            id: 'transport',
+            label: 'Transport',
+            image: 'images/learn/learn-transport.jpg',
+            blurb: 'Ways to travel and ask for a ride.',
+            words: [
+                { id: 'BUS', label: 'Bus', speak: 'Bus', note: 'Ask for a bus.' },
+                { id: 'TRAIN', label: 'Train', speak: 'Train', note: 'Ask for a train.' },
+                { id: 'CAR', label: 'Car', speak: 'Car', note: 'Talk about a car.' },
+                { id: 'TAXI', label: 'Taxi', speak: 'Taxi', note: 'Ask for a taxi.' },
+                { id: 'STATION', label: 'Station', speak: 'Station', note: 'Ask the way to a bus or train station.' },
+                { id: 'AIRPORT', label: 'Airport', speak: 'Airport', note: 'Ask the way to an airport.' },
+                { id: 'TICKET', label: 'Ticket', speak: 'Ticket', note: 'Ask for a ticket.' },
+                { id: 'WALK', label: 'Walk', speak: 'Walk', note: 'Say that you will walk.' },
+                { id: 'BICYCLE', label: 'Bicycle', speak: 'Bicycle', note: 'Talk about a bicycle.' },
+                { id: 'ROAD', label: 'Road', speak: 'Road', note: 'Ask about the road or the way.' }
+            ]
+        }
     ];
 
     var PRACTICE_LESSON = [
@@ -146,6 +397,8 @@
         lastCommitAt: 0,
         lastHandAt: 0,
         spokenFor: '',
+        historyRowId: null,
+        historySignsKey: '',
         profile: loadProfile(),
         calIndex: 0,
         calBuffer: [],
@@ -157,7 +410,11 @@
         practiceDone: false,
         lastCueAt: 0,
         camTracking: false,
-        userWantsCamera: false
+        userWantsCamera: false,
+        cameraStarting: false,
+        recognizing: false,
+        lastRecognition: null,
+        recognitionStatus: null
     };
 
     function $(id) { return document.getElementById(id); }
@@ -194,12 +451,75 @@
     }
 
     function saveProfile() {
+        var updatedAt = new Date().toISOString();
         localStorage.setItem(profileKey, JSON.stringify({
             version: 1,
             templates: state.profile.templates,
-            updatedAt: new Date().toISOString()
+            updatedAt: updatedAt
         }));
+        dbRequest('/api/profile', 'PUT', {
+            userId: dbUser(),
+            templates: state.profile.templates,
+            updatedAt: updatedAt
+        }).catch(function () { /* keep the local copy if the database is offline */ });
         updateCalSummary();
+    }
+
+    function dbUser() {
+        return String(boot.userId || 'local');
+    }
+
+    function dbRequest(path, method, body) {
+        return fetch(path, {
+            method: method || 'GET',
+            headers: body ? { 'Content-Type': 'application/json' } : undefined,
+            body: body ? JSON.stringify(body) : undefined
+        }).then(function (res) {
+            if (!res.ok) throw new Error('Database request failed');
+            if (res.status === 204) return null;
+            return res.json();
+        });
+    }
+
+    function connectDatabase() {
+        dbRequest('/api/profile?user=' + encodeURIComponent(dbUser())).then(function (profile) {
+            var remote = profile && profile.templates;
+            var remoteCount = remote ? Object.keys(remote).length : 0;
+            var localCount = Object.keys(state.profile.templates || {}).length;
+            if (remoteCount) {
+                state.profile = { templates: remote };
+                localStorage.setItem(profileKey, JSON.stringify({
+                    version: 1,
+                    templates: remote,
+                    updatedAt: profile.updatedAt
+                }));
+                updateCalSummary();
+            } else if (localCount) {
+                saveProfile();
+            }
+        }).catch(function () { /* local profile remains available */ });
+    }
+
+    function saveSentenceToDatabase(text) {
+        if (boot.mode !== 'translate' || !text) return;
+        var signs = state.committed.slice();
+        var key = signs.join('|');
+        if (!key || (key === state.historySignsKey && state.historyRowId)) return;
+        var payload = {
+            userId: dbUser(),
+            signs: signs,
+            translation: text,
+            language: outputLangId(),
+            confidence: null,
+            createdAt: Date.now()
+        };
+        var updating = state.historyRowId && state.historySignsKey && key.indexOf(state.historySignsKey + '|') === 0;
+        var path = updating ? '/api/history/' + state.historyRowId : '/api/history';
+        dbRequest(path, updating ? 'PATCH' : 'POST', payload).then(function (row) {
+            if (!row || !row.id) return;
+            state.historyRowId = row.id;
+            state.historySignsKey = key;
+        }).catch(function () { /* sentence stays on screen even if the save fails */ });
     }
 
     function vocabById(id) {
@@ -512,8 +832,23 @@
         if ($('confBar')) $('confBar').style.width = Math.round(clamp(conf, 0, 1) * 100) + '%';
     }
 
+    function recognizedText() {
+        var last = state.lastRecognition;
+        if (!last || !last.success) return '';
+        var lang = outputLangId();
+        var glossId = CLASS_TO_GLOSS[last.prediction];
+        if (glossId) {
+            var gloss = glossOf(glossId, lang);
+            if (gloss) return gloss;
+        }
+        var map = last.translations || null;
+        if (map && map[lang]) return map[lang];
+        if (map && map.en) return map.en;
+        return last.translatedText || last.label || '';
+    }
+
     function renderSentence() {
-        var text = expandSentence(state.committed);
+        var text = state.liveSentence || recognizedText() || expandSentence(state.committed);
         var emptyMsg = 'Sign to see the translation here…';
         var display = text || emptyMsg;
         var box = $('sentenceBox');
@@ -610,7 +945,7 @@
         if (text && text !== state.spokenFor) {
             state.spokenFor = text;
             if (boot.mode === 'translate') {
-                // Full sentence spoken after a pause between signs
+                saveSentenceToDatabase(text);
                 toast('Translated: ' + text);
             } else {
                 speak(text);
@@ -628,9 +963,10 @@
         ctx.clearRect(0, 0, overlay.width, overlay.height);
 
         if (!landmarksList || !landmarksList.length) {
-            setGuess('—', 'Show your hands to the camera', 0);
+            if (!state.lastRecognition && !state.recognizing) {
+                setGuess('—', 'Hold a sign in frame', 0);
+            }
             placeCue($('cueB'), 0, 0, '');
-            maybeFinaliseSentence();
             return;
         }
 
@@ -639,45 +975,6 @@
         landmarksList.forEach(function (lm, i) {
             drawHand(ctx, overlay, lm, i === 0 ? 'rgba(192,132,252,0.95)' : 'rgba(96,165,250,0.95)');
         });
-
-        var wrist = landmarksList[0][0];
-        state.history.push({ x: wrist.x, y: wrist.y, z: wrist.z || 0, t: now() });
-        if (state.history.length > 14) state.history.shift();
-        var motion = motionFromHistory(state.history);
-
-        var ranked = classify(landmarksList, motion);
-        if (!ranked.length) return;
-        var best = ranked[0];
-        var second = ranked[1] || { score: 0 };
-        var unsure = best.score < 0.58 || (best.score - second.score) < 0.08;
-
-        setGuess(
-            best.label,
-            (unsure ? 'Almost · ' : 'Live · ') + motion + ' · ' + Math.round(best.score * 100) + '%',
-            best.score
-        );
-
-        var tipWrist = { x: 1 - wrist.x, y: wrist.y };
-        if (unsure) {
-            placeCue($('cueB'), clamp(tipWrist.x, 0.15, 0.85), clamp(tipWrist.y - 0.08, 0.1, 0.85), 'Hold steady');
-        } else {
-            placeCue($('cueB'), clamp(tipWrist.x, 0.15, 0.85), clamp(tipWrist.y - 0.08, 0.1, 0.85), best.label);
-        }
-
-        if (unsure && best.score > 0.4) {
-            if (state.pending === best.id) state.pendingCount++;
-            else { state.pending = best.id; state.pendingCount = 1; }
-            if (state.pendingCount === 12) showClarify(ranked);
-            return;
-        }
-
-        hideClarify();
-        if (state.pending === best.id) state.pendingCount++;
-        else { state.pending = best.id; state.pendingCount = 1; }
-
-        if (state.pendingCount >= 7 && best.score >= 0.58) {
-            commitSign(best.id, best.score, false);
-        }
     }
 
     function drawHand(ctx, canvas, lm, tint) {
@@ -759,6 +1056,73 @@
         el.style.top = (y * 100) + '%';
     }
 
+    var FINGER_NAMES = ['thumb', 'index finger', 'middle finger', 'ring finger', 'pinky'];
+    var MOTION_TIPS = {
+        wave: 'Move your hand side to side.',
+        nod: 'Move your hand up and down.',
+        circle: 'Trace a small circle with your hand.',
+        thrust: 'Move your hand forward, away from your body.',
+        pull: 'Pull your hand in toward your body.',
+        up: 'Lift your hand upward.',
+        hold: 'Hold your hand still.'
+    };
+
+    function practiceTargetScore(ranked, targetId) {
+        if (!ranked) return 0;
+        for (var i = 0; i < ranked.length; i++) {
+            if (ranked[i].id === targetId) return ranked[i].score;
+        }
+        return 0;
+    }
+
+    function practiceTips(landmarks, motion, target) {
+        var tips = [];
+        if (!landmarks || !landmarks.length || !target) {
+            return ['Place your hand in front of the camera, with the palm easy to see.'];
+        }
+        var seen = extractFeatures(landmarks[0]);
+        if (target.twoHands && landmarks.length < 2) {
+            tips.push('This sign uses both hands. Bring your other hand into the frame.');
+        }
+        if (target.fingers && !target.twoHands) {
+            target.fingers.forEach(function (expected, index) {
+                if (expected === null || expected === undefined) return;
+                if (expected === seen.extended[index]) return;
+                tips.push(expected
+                    ? 'Straighten your ' + FINGER_NAMES[index] + '.'
+                    : 'Curl your ' + FINGER_NAMES[index] + ' in.');
+            });
+        }
+        if (target.pinch && !seen.pinch) tips.push('Touch your thumb and index finger together.');
+        if (target.high && !seen.high) tips.push('Raise the hand higher, closer to your face.');
+        if (target.motion && target.motion !== 'hold' && motion !== target.motion && !(motion === 'hold' && target.holdOk)) {
+            tips.push(MOTION_TIPS[target.motion] || 'Copy the movement shown on the model.');
+        }
+        return tips.slice(0, 3);
+    }
+
+    function renderPracticeScore(percent, tips, ready) {
+        var value = $('practiceScoreValue');
+        var bar = $('practiceScoreBar');
+        var note = $('practiceScoreNote');
+        var list = $('practiceTips');
+        var shown = ready ? Math.round(clamp(percent, 0, 100)) : null;
+        if (value) value.textContent = shown === null ? '—' : shown + '%';
+        if (bar) bar.style.width = (shown === null ? 0 : shown) + '%';
+        if (note) {
+            note.textContent = shown === 100
+                ? 'That matches the practice model.'
+                : 'Show the sign to the camera. This score comes from the hand tracker.';
+        }
+        if (!list) return;
+        list.innerHTML = '';
+        (tips || []).forEach(function (tip) {
+            var item = document.createElement('li');
+            item.textContent = tip;
+            list.appendChild(item);
+        });
+    }
+
     function updatePracticeCues(landmarksList, ranked, targetId) {
         var cueA = $('cueA'), cueB = $('cueB'), hold = $('holdRing');
         if (!landmarksList || !landmarksList.length) {
@@ -803,7 +1167,8 @@
         if ($('levelBadge')) $('levelBadge').textContent = 'Level ' + item.level;
         if ($('lessonMeta')) $('lessonMeta').textContent = 'Sign ' + (state.practiceIndex + 1) + ' of ' + PRACTICE_LESSON.length;
         if ($('nowSigning')) $('nowSigning').textContent = vocab ? titleCase(vocab.label) : item.id;
-        if ($('howHint')) $('howHint').textContent = vocab ? vocab.how : 'Copy the ASL model.';
+        if ($('howHint')) $('howHint').textContent = vocab ? vocab.how : 'Copy the model.';
+        renderPracticeScore(0, ['Show this sign to the camera.'], false);
     }
 
     function replayPracticeDemo() {
@@ -839,6 +1204,7 @@
         if (!landmarksList || !landmarksList.length) {
             updatePracticeCues([], null, target);
             setGuess('—', 'No hand in view', 0);
+            renderPracticeScore(0, practiceTips([], 'hold', vocabById(target)), true);
             return;
         }
         state.lastHandAt = now();
@@ -852,17 +1218,23 @@
         var motion = motionFromHistory(state.history);
         var ranked = classify(landmarksList, motion);
         updatePracticeCues(landmarksList, ranked, target);
+        var vocab = vocabById(target);
+        var tips = practiceTips(landmarksList, motion, vocab);
+        var raw = Math.round(clamp(practiceTargetScore(ranked, target), 0, 1) * 100);
+        var matched = !tips.length && raw >= 85;
+        var percent = state.practiceDone || matched ? 100 : Math.min(raw, 99);
+        if (!tips.length && !matched) tips = ['Make the handshape clearer and hold it for a moment.'];
+        renderPracticeScore(percent, percent === 100 ? ['Hold that shape. Nothing else to change.'] : tips, true);
         if (!ranked.length) return;
-        var best = ranked[0];
-        setGuess(best.label, 'ASL · ' + motion + ' · ' + Math.round(best.score * 100) + '%', best.score);
+        setGuess(vocab ? titleCase(vocab.label) : target, 'Accuracy ' + percent + '%', percent / 100);
         if (state.practiceDone) return;
-        if (best.id === target && best.score >= 0.58) state.practiceMatch++;
+        if (percent >= 92) state.practiceMatch++;
         else state.practiceMatch = Math.max(0, state.practiceMatch - 1);
-        if (state.practiceMatch >= 10) {
+        if (state.practiceMatch >= 8) {
             state.practiceDone = true;
-            showFeedback(currentPractice().cheer || 'Excellent!');
-            var v = vocabById(target);
-            speak(v ? v.speak : 'Excellent');
+            renderPracticeScore(100, ['Hold that shape. This one matches.'], true);
+            showFeedback(currentPractice().cheer || 'That matches.');
+            speak(vocab ? vocab.speak : 'Excellent');
             setTimeout(function () { advancePractice(true); }, 2200);
         }
     }
@@ -910,36 +1282,185 @@
         }
     }
 
-    async function startCamera(videoEl, overlayEl, idleEl, liveEl, onLandmarks) {
-        if (!state.userWantsCamera) return;
-        stopCamera();
-        var hands = await createHands();
-        var stream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
-            audio: false
-        });
+    function cameraErrorMessage(err) {
+        var name = err && err.name;
+        if (!window.isSecureContext) {
+            return 'Open http://127.0.0.1:8080 in Chrome or Safari. This address cannot use the camera.';
+        }
+        if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+            return 'Please allow camera access to recognize BIM signs.';
+        }
+        if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+            return 'No camera was found. Connect a camera and turn it on again.';
+        }
+        if (name === 'NotReadableError' || name === 'TrackStartError') {
+            return 'The camera is already in use by another app. Close that app and press the button again.';
+        }
+        return (err && err.message) || 'Could not open the camera.';
+    }
+
+    function requestCameraNow() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            return Promise.reject(new Error('This browser cannot open a camera. Try Chrome or Safari.'));
+        }
+        if (!window.isSecureContext) {
+            return Promise.reject(new Error('Open http://127.0.0.1:8080 in Chrome or Safari. This address cannot use the camera.'));
+        }
+        var attempts = [
+            { video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false },
+            { video: true, audio: false }
+        ];
+        function tryAt(index) {
+            return navigator.mediaDevices.getUserMedia(attempts[index]).catch(function (err) {
+                var blocked = err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError');
+                if (!blocked && index + 1 < attempts.length) return tryAt(index + 1);
+                throw err;
+            });
+        }
+        return tryAt(0);
+    }
+
+    function showCameraMessage(text) {
+        var off = $('cameraOff');
+        if (!off) return;
+        off.textContent = text;
+        off.classList.add('show');
+    }
+
+    function hideCameraMessage() {
+        var off = $('cameraOff');
+        if (off) off.classList.remove('show');
+    }
+
+    async function startCamera(videoEl, overlayEl, idleEl, liveEl, onLandmarks, streamPromise) {
+        if (!videoEl) throw new Error('Camera view is missing.');
+        if (!streamPromise) streamPromise = requestCameraNow();
+        var stream;
+        try {
+            stream = await streamPromise;
+        } catch (err) {
+            throw new Error(cameraErrorMessage(err));
+        }
+        if (!state.userWantsCamera) {
+            stream.getTracks().forEach(function (track) { track.stop(); });
+            return false;
+        }
+        if (state.stream && state.stream !== stream) {
+            state.stream.getTracks().forEach(function (track) { track.stop(); });
+        }
         state.stream = stream;
+        state.cameraStarting = false;
+        videoEl.muted = true;
+        videoEl.playsInline = true;
         videoEl.srcObject = stream;
-        await videoEl.play();
+        try { await videoEl.play(); } catch (playErr) { /* preview can still attach */ }
         if (idleEl) idleEl.classList.add('hidden');
         if (liveEl) liveEl.classList.add('on');
+        hideCameraMessage();
+        if ($('liveDot')) $('liveDot').classList.add('on');
+        setCamIcon(true);
+        var stage = $('cameraStage');
+        if (stage) {
+            stage.classList.add('is-starting');
+            setTimeout(function () { stage.classList.remove('is-starting'); }, 500);
+        }
 
-        hands.onResults(function (results) {
-            onLandmarks(results.multiHandLandmarks || []);
-        });
+        try {
+            var hands = await createHands();
+            if (!state.userWantsCamera || state.stream !== stream) return true;
+            hands.onResults(function (results) {
+                if (onLandmarks) onLandmarks(results.multiHandLandmarks || []);
+            });
+            state.running = true;
+            var loop = async function () {
+                if (!state.running || state.stream !== stream) return;
+                if (videoEl.readyState >= 2) {
+                    try { await hands.send({ image: videoEl }); } catch (e) { /* ignore frame errors */ }
+                }
+                if (state.running && state.stream === stream) state.raf = requestAnimationFrame(loop);
+            };
+            loop();
+        } catch (trackErr) {
+            toast((trackErr && trackErr.message) || 'The camera is on, but hand tracking did not start.');
+        }
+        return true;
+    }
 
-        state.running = true;
-        var loop = async function () {
-            if (!state.running) return;
-            if (videoEl.readyState >= 2) {
-                try { await hands.send({ image: videoEl }); } catch (e) { /* ignore frame errors */ }
+    function showLiveSentence(text) {
+        state.liveSentence = text;
+        renderSentence();
+        setGuess(text, 'Live translation', 0);
+    }
+
+    function stopLiveSign() {
+        var recorder = state.liveRecorder;
+        state.liveRecorder = null;
+        state.liveStream = null;
+        if (recorder && recorder.state !== 'inactive') {
+            try { recorder.stop(); } catch (err) { /* recorder already ended */ }
+        }
+        var socket = state.liveSocket;
+        state.liveSocket = null;
+        if (socket) {
+            try {
+                if (socket.readyState === 1) socket.send('DONE');
+                socket.close();
+            } catch (err) { /* socket already closed */ }
+        }
+    }
+
+    function startLiveSign(stream) {
+        if (boot.mode !== 'translate' || !stream) return;
+        if (state.liveStream === stream && state.liveSocket) return;
+        var status = state.recognitionStatus;
+        if (status && !status.signSpeak) {
+            if ($('camHelp')) {
+                $('camHelp').textContent = 'Add SIGN_SPEAK_API_KEY in the server .env, then restart, for live translation.';
             }
-            state.raf = requestAnimationFrame(loop);
+            return;
+        }
+        stopLiveSign();
+        var mime = '';
+        if (window.MediaRecorder && MediaRecorder.isTypeSupported) {
+            if (MediaRecorder.isTypeSupported('video/webm;codecs=vp9')) mime = 'video/webm;codecs=vp9';
+            else if (MediaRecorder.isTypeSupported('video/webm;codecs=vp8')) mime = 'video/webm;codecs=vp8';
+            else if (MediaRecorder.isTypeSupported('video/mp4')) mime = 'video/mp4';
+        }
+        if (!window.MediaRecorder) return;
+        var options = { bitsPerSecond: 1000000 };
+        if (mime) options.mimeType = mime;
+        var recorder;
+        try {
+            recorder = new MediaRecorder(stream, options);
+        } catch (err) {
+            return;
+        }
+        var socket = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/api/live-translate');
+        state.liveSocket = socket;
+        state.liveRecorder = recorder;
+        state.liveStream = stream;
+        socket.onmessage = function (event) {
+            var data;
+            try { data = JSON.parse(event.data); } catch (err) { return; }
+            if (data && data.text) showLiveSentence(data.text);
+            else if (data && data.error && $('camHelp')) $('camHelp').textContent = data.error;
         };
-        loop();
+        socket.onerror = function () {
+            if ($('camHelp')) $('camHelp').textContent = 'Live translation is not connected. Check the Sign-Speak key and restart the server.';
+        };
+        recorder.ondataavailable = function (event) {
+            if (!event.data || !event.data.size || socket.readyState !== 1) return;
+            event.data.arrayBuffer().then(function (buffer) {
+                if (socket.readyState === 1) socket.send(buffer);
+            }).catch(function () { /* skip a dropped slice */ });
+        };
+        socket.onopen = function () {
+            if (state.liveRecorder === recorder && recorder.state === 'inactive') recorder.start(700);
+        };
     }
 
     function stopCamera() {
+        stopLiveSign();
         state.running = false;
         cancelAnimationFrame(state.raf);
         if (state.stream) {
@@ -1661,6 +2182,159 @@
         btn.setAttribute('aria-label', on ? 'Turn camera off' : 'Turn camera on');
     }
 
+    function setRecognitionStatus(label, kind) {
+        var el = $('rfStatus');
+        if (!el) return;
+        el.textContent = 'Status: ' + label;
+        el.classList.toggle('is-busy', kind === 'busy');
+        el.classList.toggle('is-error', kind === 'error');
+    }
+
+    function showProcessingCard(show) {
+        var card = $('resultCard');
+        var spinner = $('resultSpinner');
+        var stage = $('cameraStage');
+        if (stage) stage.classList.toggle('is-scanning', !!show);
+        if (!card) return;
+        if (show) {
+            card.hidden = false;
+            card.classList.remove('is-switching');
+            if ($('resultKicker')) $('resultKicker').textContent = 'Processing';
+            if ($('resultWord')) $('resultWord').textContent = '…';
+            if ($('resultConf')) $('resultConf').textContent = 'Confidence: —';
+            if ($('resultTranslation')) $('resultTranslation').textContent = 'Looking at this frame…';
+        }
+        if (spinner) spinner.hidden = !show;
+    }
+
+    function paintRecognition(data) {
+        state.lastRecognition = data && data.success ? data : null;
+        var card = $('resultCard');
+        if (!card) return;
+        if (!data || !data.success) {
+            card.hidden = true;
+            return;
+        }
+        var label = data.label || BIM_SIGNS[data.prediction] || data.prediction || '—';
+        var percent = typeof data.confidence === 'number' ? Math.round(data.confidence * 100) + '%' : '—';
+        var translated = recognizedText();
+        card.hidden = false;
+        if ($('resultKicker')) $('resultKicker').textContent = 'Sign recognized';
+        if ($('resultWord')) $('resultWord').textContent = String(label).toUpperCase();
+        if ($('resultConf')) $('resultConf').textContent = 'Confidence: ' + percent;
+        if ($('resultTranslation')) $('resultTranslation').textContent = translated ? '"' + translated + '"' : '—';
+        setGuess(label, 'Confidence: ' + percent, data.confidence || 0);
+        renderSentence();
+    }
+
+    function clearRecognition() {
+        state.lastRecognition = null;
+        var card = $('resultCard');
+        if (card) card.hidden = true;
+        var spinner = $('resultSpinner');
+        if (spinner) spinner.hidden = true;
+        if ($('cameraStage')) $('cameraStage').classList.remove('is-scanning');
+        setGuess('—', 'Confidence: —', 0);
+    }
+
+    function applyRecognition(data) {
+        showProcessingCard(false);
+        if (!data || data.success !== true) {
+            var message = (data && data.message) || 'The recognition service had a problem. Please try again.';
+            setRecognitionStatus('Error', 'error');
+            clearRecognition();
+            toast(message);
+            if ($('liveGuessMeta')) $('liveGuessMeta').textContent = message;
+            return;
+        }
+        setRecognitionStatus('Ready', '');
+        paintRecognition(data);
+        if (boot.mode === 'translate') speak(recognizedText());
+    }
+
+    function captureFrameBlob() {
+        var video = $('sbVideo');
+        var canvas = $('sbCapture');
+        if (!video || !canvas || !state.stream) return Promise.resolve(null);
+        if (video.readyState < 2 || !video.videoWidth) return Promise.resolve(null);
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        var ctx = canvas.getContext('2d');
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        return new Promise(function (resolve) {
+            canvas.toBlob(function (blob) { resolve(blob); }, 'image/jpeg', 0.85);
+        });
+    }
+
+    function recognizeFrame() {
+        if (state.recognizing) return;
+        if (!state.stream) {
+            setRecognitionStatus('Error', 'error');
+            toast('Start the camera before recognizing a sign.');
+            return;
+        }
+        state.recognizing = true;
+        setCamIcon(true);
+        setRecognitionStatus('Recognizing', 'busy');
+        showProcessingCard(true);
+        captureFrameBlob().then(function (blob) {
+            if (!blob) {
+                state.recognizing = false;
+                setCamIcon(!!state.stream);
+                showProcessingCard(false);
+                setRecognitionStatus('Error', 'error');
+                toast('The captured image could not be read. Try again.');
+                return;
+            }
+            setRecognitionStatus('Processing', 'busy');
+            var body = new FormData();
+            body.append('image', blob, 'frame.jpg');
+            body.append('language', outputLangId());
+            var controller = new AbortController();
+            var timer = setTimeout(function () { controller.abort(); }, 25000);
+            fetch('/api/recognize', { method: 'POST', body: body, signal: controller.signal })
+                .then(function (res) {
+                    return res.json().catch(function () { return null; }).then(function (data) {
+                        if (!data) {
+                            return {
+                                success: false,
+                                message: 'The recognition service had a problem. Please try again.'
+                            };
+                        }
+                        return data;
+                    });
+                })
+                .then(function (data) { applyRecognition(data); })
+                .catch(function (err) {
+                    showProcessingCard(false);
+                    clearRecognition();
+                    var message = err && err.name === 'AbortError'
+                        ? 'The recognition service took too long to respond. Please try again.'
+                        : 'Unable to connect to the recognition service.';
+                    setRecognitionStatus('Error', 'error');
+                    toast(message);
+                    if ($('liveGuessMeta')) $('liveGuessMeta').textContent = message;
+                })
+                .then(function () {
+                    clearTimeout(timer);
+                    state.recognizing = false;
+                    setCamIcon(!!state.stream);
+                });
+        });
+    }
+
+    function loadRecognitionStatus() {
+        fetch('/api/recognition/status')
+            .then(function (res) { return res.json(); })
+            .then(function (data) {
+                state.recognitionStatus = data;
+                if (data && data.signSpeak && boot.mode === 'translate' && state.stream) {
+                    startLiveSign(state.stream);
+                }
+            })
+            .catch(function () { /* status line stays Ready until a request is made */ });
+    }
+
     function wireUi() {
         document.querySelectorAll('.sb-tab').forEach(function (btn) {
             btn.addEventListener('click', function () {
@@ -1691,14 +2365,7 @@
             });
         }
         $('btnSpeak').addEventListener('click', function () {
-            speak(expandSentence(state.committed));
-        });
-        $('btnClearSign').addEventListener('click', function () {
-            state.committed = [];
-            state.spokenFor = '';
-            hideClarify();
-            renderSentence();
-            setGuess('—', 'Cleared', 0);
+            speak(state.liveSentence || expandSentence(state.committed));
         });
 
         $('btnSignText').addEventListener('click', function () {
@@ -1766,7 +2433,6 @@
         renderQuickPhrases();
         updateCalSummary();
         startAvatarLoop();
-        fillVocabLine();
         renderSentence();
 
         document.querySelectorAll('.sb-mode-btn').forEach(function (btn) {
@@ -1775,54 +2441,82 @@
             });
         });
 
-        var skip = $('btnSkip');
-        if (skip) skip.addEventListener('click', function () { advancePractice(false); });
-        var next = $('btnNext');
-        if (next) next.addEventListener('click', function () { advancePractice(false); });
-        var replay = $('btnReplay');
-        if (replay) replay.addEventListener('click', function () { replayPracticeDemo(); });
-
-        async function startLiveCam() {
-            var handler = boot.mode === 'practice' ? onPracticeHands : onHands;
+        async function startLiveCam(streamPromise) {
             try {
-                await startCamera($('sbVideo'), $('sbOverlay'), $('cameraIdle'), $('liveChip'), handler);
+                var opened = await startCamera(
+                    $('sbVideo'),
+                    $('sbOverlay'),
+                    $('cameraIdle'),
+                    $('liveChip'),
+                    function (marks) {
+                        if (boot.mode === 'practice') onPracticeHands(marks);
+                        else onHands(marks);
+                    },
+                    streamPromise
+                );
+                state.cameraStarting = false;
+                if (!opened || !state.stream) return;
                 state.camTracking = true;
-                if ($('cameraOff')) $('cameraOff').classList.remove('show');
+                if (boot.mode === 'translate') startLiveSign(state.stream);
+                hideCameraMessage();
                 if ($('liveDot')) $('liveDot').classList.add('on');
                 setCamIcon(true);
             } catch (err) {
                 state.userWantsCamera = false;
+                state.cameraStarting = false;
                 state.camTracking = false;
                 stopCamera();
-                if ($('cameraOff')) $('cameraOff').classList.add('show');
                 if ($('liveDot')) $('liveDot').classList.remove('on');
                 setCamIcon(false);
-                toast(err.message || 'Allow the camera to translate signs.');
+                showCameraMessage(err.message || 'Allow the camera to translate signs.');
             }
         }
         state.startLiveCam = startLiveCam;
 
+        function turnCameraOff() {
+            state.userWantsCamera = false;
+            state.cameraStarting = false;
+            stopCamera();
+            state.camTracking = false;
+            if ($('liveDot')) $('liveDot').classList.remove('on');
+            setCamIcon(false);
+            showCameraMessage(boot.mode === 'practice'
+                ? 'Turn on the camera in the corner to practice'
+                : 'Turn on the camera in the corner to begin');
+        }
+
+        function turnCameraOn() {
+            if (state.cameraStarting || state.stream) return;
+            state.userWantsCamera = true;
+            state.cameraStarting = true;
+            showCameraMessage('Allow the camera when the browser asks…');
+            var streamPromise = requestCameraNow();
+            startLiveCam(streamPromise);
+        }
+
         var camBtn = $('btnCamToggle');
         setCamIcon(false);
         if (camBtn) {
-            camBtn.addEventListener('click', function () {
-                if (state.stream || state.userWantsCamera) {
-                    state.userWantsCamera = false;
-                    stopCamera();
-                    state.camTracking = false;
-                    if ($('cameraOff')) $('cameraOff').classList.add('show');
-                    if ($('liveDot')) $('liveDot').classList.remove('on');
-                    setCamIcon(false);
-                } else {
-                    state.userWantsCamera = true;
-                    startLiveCam();
-                }
+            camBtn.addEventListener('click', function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+                if (state.stream) turnCameraOff();
+                else turnCameraOn();
+            });
+        }
+        var camPrompt = $('cameraOff');
+        if (camPrompt) {
+            camPrompt.addEventListener('click', function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+                if (!state.stream) turnCameraOn();
             });
         }
 
         renderLearn();
-        renderEmergency();
         initOutputLang();
+        connectDatabase();
+        loadRecognitionStatus();
         showPage('home');
         window.addEventListener('beforeunload', stopCamera);
     }
@@ -1844,7 +2538,108 @@
         sel.addEventListener('change', function () {
             try { localStorage.setItem('sb-out-lang', sel.value); } catch (err) { /* ignore */ }
             renderSentence();
+            var card = $('resultCard');
+            if (card && state.lastRecognition) {
+                card.classList.remove('is-switching');
+                void card.offsetWidth;
+                card.classList.add('is-switching');
+                paintRecognition(state.lastRecognition);
+            }
+            if (window.paintLangMenu) window.paintLangMenu();
         });
+        mountLangMenu(sel);
+    }
+
+    function mountLangMenu(sel) {
+        var root = $('langMenu');
+        var btn = $('langMenuBtn');
+        var list = $('langMenuList');
+        if (!root || !btn || !list) return;
+
+        function paintLangMenu() {
+            var current = sel.options[sel.selectedIndex];
+            btn.textContent = current ? current.textContent : '';
+            list.innerHTML = '';
+            Array.prototype.forEach.call(sel.options, function (option) {
+                var item = document.createElement('li');
+                var on = option.value === sel.value;
+                item.setAttribute('role', 'option');
+                item.id = 'langOpt-' + option.value;
+                item.setAttribute('aria-selected', on ? 'true' : 'false');
+                item.tabIndex = -1;
+                item.textContent = option.textContent;
+                item.addEventListener('click', function () {
+                    if (sel.value !== option.value) {
+                        sel.value = option.value;
+                        sel.dispatchEvent(new Event('change'));
+                    } else {
+                        paintLangMenu();
+                    }
+                    closeLangMenu();
+                });
+                list.appendChild(item);
+            });
+            if (current) btn.setAttribute('aria-activedescendant', 'langOpt-' + current.value);
+        }
+
+        function placeLangMenu() {
+            var rect = btn.getBoundingClientRect();
+            list.style.left = Math.round(rect.left) + 'px';
+            list.style.top = Math.round(rect.bottom + 8) + 'px';
+            list.style.width = Math.round(rect.width) + 'px';
+        }
+
+        function openLangMenu() {
+            placeLangMenu();
+            list.hidden = false;
+            root.classList.add('is-open');
+            btn.setAttribute('aria-expanded', 'true');
+            var selected = list.querySelector('[aria-selected="true"]');
+            if (selected) selected.focus();
+        }
+
+        function closeLangMenu() {
+            list.hidden = true;
+            root.classList.remove('is-open');
+            btn.setAttribute('aria-expanded', 'false');
+        }
+
+        window.paintLangMenu = paintLangMenu;
+        btn.addEventListener('click', function () {
+            if (list.hidden) openLangMenu();
+            else closeLangMenu();
+        });
+        btn.addEventListener('keydown', function (event) {
+            if (event.key === 'ArrowDown') {
+                event.preventDefault();
+                openLangMenu();
+            }
+        });
+        list.addEventListener('keydown', function (event) {
+            var items = Array.prototype.slice.call(list.querySelectorAll('[role="option"]'));
+            var index = items.indexOf(document.activeElement);
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                closeLangMenu();
+                btn.focus();
+            } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                event.preventDefault();
+                var next = event.key === 'ArrowDown' ? index + 1 : index - 1;
+                if (next < 0) next = items.length - 1;
+                if (next >= items.length) next = 0;
+                if (items[next]) items[next].focus();
+            } else if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                if (document.activeElement && document.activeElement.click) document.activeElement.click();
+            }
+        });
+        document.addEventListener('click', function (event) {
+            if (!root.contains(event.target)) closeLangMenu();
+        });
+        window.addEventListener('resize', function () {
+            if (!list.hidden) placeLangMenu();
+        });
+        paintLangMenu();
     }
 
     function showPage(page) {
@@ -1864,6 +2659,7 @@
         var keepCam = (page === 'translate' || page === 'practice') && state.userWantsCamera;
         if (!keepCam) {
             state.userWantsCamera = false;
+            state.cameraStarting = false;
             stopCamera();
             state.camTracking = false;
             if ($('cameraOff')) $('cameraOff').classList.add('show');
@@ -1879,57 +2675,245 @@
         }
     }
 
+    var learnGroupId = 'greetings';
+
+    function learnGroupById(id) {
+        for (var i = 0; i < LEARN_GROUPS.length; i++) {
+            if (LEARN_GROUPS[i].id === id) return LEARN_GROUPS[i];
+        }
+        return LEARN_GROUPS[0];
+    }
+
+    function scrollRow(row, direction) {
+        if (!row) return;
+        var card = row.querySelector(':scope > :not([hidden])') || row.firstElementChild;
+        var amount = card ? card.getBoundingClientRect().width + 20 : row.clientWidth;
+        row.scrollBy({ left: direction * amount, behavior: 'smooth' });
+    }
+
+    var learnQuery = '';
+    var learnFilter = 'all';
+
+    function learnHaystack(group) {
+        return (group.label + ' ' + group.blurb + ' ' + group.words.map(function (word) {
+            return word.label + ' ' + (word.note || '');
+        }).join(' ')).toLowerCase();
+    }
+
+    function fillCategoryLinks(card, group, query) {
+        var list = card.querySelector('ul');
+        if (!list) return;
+        list.innerHTML = '';
+        var words = group.words.slice();
+        if (query) {
+            var hits = [];
+            var rest = [];
+            words.forEach(function (word) {
+                if (word.label.toLowerCase().indexOf(query) !== -1) hits.push(word);
+                else rest.push(word);
+            });
+            words = hits.concat(rest);
+        }
+        words.slice(0, 4).forEach(function (word) {
+            var item = document.createElement('li');
+            var link = document.createElement('button');
+            link.type = 'button';
+            link.className = 'sb-cat-link';
+            link.textContent = word.label;
+            link.addEventListener('click', function () { openLearnGroup(group.id, word.id); });
+            item.appendChild(link);
+            list.appendChild(item);
+        });
+    }
+
+    function applyLearnFilter() {
+        var row = $('learnCats');
+        var empty = $('learnEmpty');
+        var count = $('learnCount');
+        if (!row) return;
+        var query = learnQuery.trim().toLowerCase();
+        var shown = 0;
+        LEARN_GROUPS.forEach(function (group) {
+            var card = row.querySelector('[data-group="' + group.id + '"]');
+            if (!card) return;
+            var chipOk = learnFilter === 'all' || group.id === learnFilter;
+            var textOk = !query || learnHaystack(group).indexOf(query) !== -1;
+            var show = chipOk && textOk;
+            card.hidden = !show;
+            if (show) {
+                shown += 1;
+                fillCategoryLinks(card, group, query);
+            }
+        });
+        row.setAttribute('data-shown', String(shown));
+        if (empty) empty.hidden = shown !== 0;
+        if (count) {
+            var total = LEARN_GROUPS.length;
+            count.textContent = (learnQuery.trim() || learnFilter !== 'all')
+                ? 'Showing ' + shown + ' of ' + total + ' categories'
+                : '';
+        }
+        row.scrollLeft = 0;
+    }
+
     function renderLearn() {
+        var row = $('learnCats');
+        if (!row || row.getAttribute('data-ready') === 'true') return;
+        row.innerHTML = '';
+        LEARN_GROUPS.forEach(function (group) {
+            var card = document.createElement('article');
+            card.className = 'sb-cat-card';
+            card.setAttribute('data-group', group.id);
+
+            var photo = document.createElement('button');
+            photo.type = 'button';
+            photo.className = 'sb-cat-photo';
+            photo.setAttribute('aria-label', 'Open ' + group.label);
+            var img = document.createElement('img');
+            img.src = group.image;
+            img.alt = '';
+            var banner = document.createElement('span');
+            banner.className = 'sb-cat-banner';
+            banner.textContent = group.label;
+            photo.appendChild(img);
+            photo.appendChild(banner);
+            photo.addEventListener('click', function () { openLearnGroup(group.id); });
+
+            var body = document.createElement('div');
+            body.className = 'sb-cat-body';
+            var title = document.createElement('h2');
+            title.textContent = group.label;
+            var list = document.createElement('ul');
+            body.appendChild(title);
+            body.appendChild(list);
+            var more = document.createElement('button');
+            more.type = 'button';
+            more.className = 'sb-cat-more';
+            more.textContent = 'View more';
+            more.addEventListener('click', function () { openLearnGroup(group.id); });
+            body.appendChild(more);
+
+            card.appendChild(photo);
+            card.appendChild(body);
+            fillCategoryLinks(card, group, '');
+            row.appendChild(card);
+        });
+        var filters = $('learnFilters');
+        if (filters && !filters.childElementCount) {
+            var choices = [{ id: 'all', label: 'All' }].concat(LEARN_GROUPS.map(function (group) {
+                return { id: group.id, label: group.label };
+            }));
+            choices.forEach(function (choice) {
+                var chip = document.createElement('button');
+                chip.type = 'button';
+                chip.className = 'sb-learn-chip' + (choice.id === 'all' ? ' is-active' : '');
+                chip.textContent = choice.label;
+                chip.setAttribute('aria-pressed', choice.id === 'all' ? 'true' : 'false');
+                chip.addEventListener('click', function () {
+                    learnFilter = choice.id;
+                    filters.querySelectorAll('.sb-learn-chip').forEach(function (item) {
+                        var on = item === chip;
+                        item.classList.toggle('is-active', on);
+                        item.setAttribute('aria-pressed', on ? 'true' : 'false');
+                    });
+                    applyLearnFilter();
+                });
+                filters.appendChild(chip);
+            });
+        }
+        var search = $('learnSearch');
+        if (search && search.getAttribute('data-ready') !== 'true') {
+            search.addEventListener('input', function () {
+                learnQuery = search.value;
+                applyLearnFilter();
+            });
+            search.setAttribute('data-ready', 'true');
+        }
+        row.setAttribute('data-ready', 'true');
+        var prev = $('learnCatPrev');
+        var next = $('learnCatNext');
+        if (prev) prev.addEventListener('click', function () { scrollRow(row, -1); });
+        if (next) next.addEventListener('click', function () { scrollRow(row, 1); });
+        var close = $('learnShelfClose');
+        if (close) close.addEventListener('click', function () { closeLearnGroup(); });
+    }
+
+    function setLearnLayer(open) {
+        var catalog = $('learnCatalog');
+        var shelf = $('learnShelf');
+        if (catalog) {
+            catalog.hidden = false;
+            catalog.setAttribute('aria-hidden', open ? 'true' : 'false');
+            if ('inert' in catalog) catalog.inert = !!open;
+        }
+        if (shelf) {
+            shelf.hidden = false;
+            shelf.setAttribute('aria-hidden', open ? 'false' : 'true');
+            if ('inert' in shelf) shelf.inert = !open;
+        }
+    }
+
+    function closeLearnGroup() {
+        learnGroupId = '';
+        var page = $('pageLearn');
+        if (page) page.classList.remove('is-group');
+        setLearnLayer(false);
+        document.querySelectorAll('.sb-cat-card').forEach(function (card) {
+            card.classList.remove('is-open');
+        });
+    }
+
+    function openLearnGroup(id, focusWordId) {
+        var group = learnGroupById(id);
+        learnGroupId = group.id;
+        var page = $('pageLearn');
+        var shelf = $('learnShelf');
+        var catalog = $('learnCatalog');
+        var title = $('learnShelfTitle');
+        var blurb = $('learnShelfBlurb');
         var grid = $('learnGrid');
+        if (title) title.textContent = group.label;
+        if (blurb) blurb.textContent = group.blurb;
+        if (shelf) shelf.setAttribute('aria-label', group.label + '. ' + group.blurb);
+        setLearnLayer(false);
+        if (page) {
+            void page.offsetWidth;
+            page.classList.add('is-group');
+        }
+        setLearnLayer(true);
+        window.scrollTo(0, 0);
         if (!grid) return;
         grid.innerHTML = '';
-        VOCAB.forEach(function (sign) {
+        var focusCard = null;
+        group.words.forEach(function (word) {
+            var known = vocabById(word.id);
             var card = document.createElement('article');
-            card.className = 'sb-sign-card';
-            var title = document.createElement('h2');
-            title.textContent = titleCase(sign.label);
-            var how = document.createElement('p');
-            how.textContent = sign.how;
+            card.className = 'sb-word-card';
+            card.id = 'learnWord-' + group.id + '-' + word.id;
+            var heading = document.createElement('h3');
+            heading.textContent = word.label;
+            var note = document.createElement('p');
+            note.textContent = known && known.how
+                ? known.how
+                : (word.note || 'Study word. Check a BIM resource for the handshape.');
             var speak = document.createElement('button');
             speak.type = 'button';
             speak.textContent = 'Hear it';
-            speak.addEventListener('click', function () { playText(sign.speak); });
-            card.appendChild(title);
-            card.appendChild(how);
+            speak.setAttribute('aria-label', 'Hear ' + word.label);
+            speak.addEventListener('click', function () { playText(word.speak); });
+            card.appendChild(heading);
+            card.appendChild(note);
             card.appendChild(speak);
             grid.appendChild(card);
+            if (focusWordId && word.id === focusWordId) focusCard = card;
         });
-    }
-
-    function renderEmergency() {
-        var grid = $('emergencyGrid');
-        if (!grid) return;
-        var ids = ['EMERGENCY', 'HELP', 'STOP', 'SORRY', 'WATER'];
-        grid.innerHTML = '';
-        ids.forEach(function (id) {
-            var sign = vocabById(id);
-            if (!sign) return;
-            var card = document.createElement('article');
-            card.className = 'sb-sign-card';
-            var title = document.createElement('h2');
-            title.textContent = titleCase(sign.label);
-            var how = document.createElement('p');
-            how.textContent = sign.how;
-            var speak = document.createElement('button');
-            speak.type = 'button';
-            speak.textContent = 'Hear it';
-            speak.addEventListener('click', function () { playText(sign.speak); });
-            card.appendChild(title);
-            card.appendChild(how);
-            card.appendChild(speak);
-            grid.appendChild(card);
-        });
-    }
-
-    function fillVocabLine() {
-        var el = $('vocabLine');
-        if (!el) return;
-        el.textContent = VOCAB.map(function (v) { return titleCase(v.label); }).join(' · ');
+        if (focusCard) {
+            focusCard.classList.add('is-focus');
+            focusCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            var word = null;
+            group.words.forEach(function (item) { if (item.id === focusWordId) word = item; });
+            if (word) playText(word.speak);
+        }
     }
 
     function setAppMode(mode) {
@@ -1950,18 +2934,15 @@
         if ($('camLabelText')) $('camLabelText').textContent = mode === 'practice' ? 'Practice camera' : 'Live camera';
         if ($('camHelp')) {
             $('camHelp').textContent = mode === 'practice'
-                ? 'Copy the ASL demo on the right. Hold the sign to score.'
-                : 'Sign toward the camera. Translation updates automatically.';
+                ? 'Copy the demo on the right. Hold the sign to score.'
+                : 'Sign a sentence. The text appears here as Sign-Speak reads it.';
         }
-        if ($('cameraOff') && !state.stream) {
-            $('cameraOff').textContent = mode === 'practice'
-                ? 'Press the camera button to practice'
-                : 'Press the camera button to start translating';
-        }
-
-        if (state.userWantsCamera && state.startLiveCam) {
-            stopCamera();
-            state.startLiveCam();
+        if (mode === 'translate' && state.stream) startLiveSign(state.stream);
+        else if (mode !== 'translate') stopLiveSign();
+        if (!state.stream && !state.cameraStarting) {
+            showCameraMessage(mode === 'practice'
+                ? 'Turn on the camera in the corner to practice'
+                : 'Turn on the camera in the corner to begin');
         }
 
         if (mode === 'practice') {
@@ -1971,8 +2952,10 @@
         } else {
             clearTimeout(replayPracticeDemo._t);
             state.avatarAnim = null;
-            renderSentence();
-            setGuess('—', 'Waiting for hands…', 0);
+            if (!state.lastRecognition) {
+                renderSentence();
+                setGuess('—', 'Hold a sign in frame', 0);
+            }
         }
     }
 

@@ -6,8 +6,8 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title>SignBridge · Live Translate</title>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700&family=Orbitron:wght@600;700;800&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="signbridge.css?v=6">
-<link rel="stylesheet" href="home.css?v=22">
+<link rel="stylesheet" href="signbridge.css?v=29">
+<link rel="stylesheet" href="home.css?v=30">
 </head>
 <body class="sb-app" data-mode="translate" data-page="home">
 <div class="sb-aurora" aria-hidden="true"></div>
@@ -20,7 +20,7 @@
         <button type="button" class="sb-nav-link" data-page="translate">Translate</button>
         <button type="button" class="sb-nav-link" data-page="learn">Learn</button>
         <button type="button" class="sb-nav-link" data-page="practice">Practice</button>
-        <button type="button" class="sb-nav-link" data-page="emergency">Emergency</button>
+        <button type="button" class="sb-nav-link" data-page="about">About</button>
     </nav>
 </header>
 
@@ -249,7 +249,7 @@
                 <article class="feat-card feat-wide">
                     <p class="feat-index">01</p>
                     <h3>AI sign recognition</h3>
-                    <p>On Translate, the camera looks for hands and matches signs in the vocabulary this version includes. The story above is only a picture of that step.</p>
+                    <p>On Translate, a camera frame is sent to a Roboflow model through the SignBridge server. A real result appears only after a BIM-trained model is connected.</p>
                 </article>
                 <article class="feat-card">
                     <p class="feat-index">02</p>
@@ -299,7 +299,7 @@
             </div>
             <video id="sbVideo" playsinline muted></video>
             <canvas id="sbOverlay"></canvas>
-            <div class="sb-cam-off show" id="cameraOff">Press the camera button to start translating</div>
+            <button type="button" class="sb-cam-off show" id="cameraOff">Turn on the camera, then allow camera access</button>
             <div class="sb-cue" id="cueA" hidden></div>
             <div class="sb-cue sb-cue-b" id="cueB" hidden></div>
             <div class="sb-hold" id="holdRing" hidden>
@@ -308,16 +308,12 @@
             </div>
 
             <div class="sb-cam-tools" aria-label="Camera controls">
-                <button type="button" class="sb-nav-btn" id="btnClearSign" title="Clear translation">Clear</button>
                 <button type="button" class="sb-nav-btn sb-nav-primary sb-icon-btn" id="btnCamToggle" title="Turn camera on" aria-label="Turn camera on">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 10l4.5-3v7"/><rect x="3" y="7" width="12" height="10" rx="2"/><path d="M3 3l18 18"/></svg>
                 </button>
                 <button type="button" class="sb-nav-btn sb-icon-btn" id="btnSpeak" title="Speak translation" aria-label="Speak translation">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/><path d="M8 21h8"/></svg>
                 </button>
-                <button type="button" class="sb-nav-btn is-practice-only" id="btnReplay" title="Replay demo" hidden>Replay</button>
-                <button type="button" class="sb-nav-btn is-practice-only" id="btnSkip" title="Next sign" hidden>Next</button>
-                <button type="button" class="sb-nav-btn is-practice-only" id="btnNext" title="Next" hidden></button>
             </div>
             <!-- Big on-camera translation text -->
             <div class="sb-caption" id="captionBar" aria-live="polite">
@@ -325,22 +321,34 @@
                 <p class="sb-caption-text" id="sentenceBox">Sign to see the translation here…</p>
             </div>
         </div>
-        <p class="sb-cam-help" id="camHelp">Sign toward the camera. The text below updates automatically.</p>
+                            <p class="sb-cam-help" id="camHelp">Sign a sentence. The text appears here as Sign-Speak reads it.</p>
     </section>
 
     <aside class="sb-side">
-        <label class="sb-kicker" for="outLang">Output language</label>
-        <select id="outLang" class="sb-out-lang"></select>
+        <div class="sb-lang-menu" id="langMenu">
+            <label class="sb-kicker" for="langMenuBtn">Output language</label>
+            <button type="button" class="sb-lang-btn" id="langMenuBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="langMenuList">English</button>
+            <select id="outLang" class="sb-lang-native" aria-hidden="true" tabindex="-1"></select>
+            <ul class="sb-lang-list" id="langMenuList" role="listbox" aria-label="Output language" hidden></ul>
+        </div>
         <div class="sb-panel-translate" id="panelTranslate">
+            <p class="sb-status-line" id="rfStatus" role="status" aria-live="polite">Status: Ready</p>
+            <article class="sb-result-card" id="resultCard" hidden aria-live="polite">
+                <p class="sb-result-kicker" id="resultKicker">Sign recognized</p>
+                <div class="sb-rf-spinner" id="resultSpinner" hidden aria-hidden="true"></div>
+                <h2 class="sb-result-word" id="resultWord">—</h2>
+                <p class="sb-result-conf" id="resultConf">Confidence: —</p>
+                <p class="sb-result-quote" id="resultTranslation">—</p>
+            </article>
             <div class="sb-guess-block">
-                <p class="sb-kicker">Now recognising</p>
+                <p class="sb-kicker">Recognized sign</p>
                 <h2 class="sb-live-guess" id="liveGuess">—</h2>
-                <p class="sb-live-meta" id="liveGuessMeta">Waiting for hands…</p>
-                <div class="sb-conf-track" aria-hidden="true"><span class="sb-conf-bar" id="confBar"></span></div>
+                <p class="sb-live-meta" id="liveGuessMeta">Confidence: —</p>
+                <div class="sb-conf-track" aria-label="Confidence"><span class="sb-conf-bar" id="confBar"></span></div>
             </div>
 
             <div class="sb-sentence-block">
-                <p class="sb-kicker">Full translation</p>
+                <p class="sb-kicker">Translated text</p>
                 <p class="sb-sentence" id="sentenceBoxSide">Sign to see the translation here…</p>
                 <div class="sb-chips" id="signChips"></div>
             </div>
@@ -348,11 +356,6 @@
             <div class="sb-clarify" id="clarifyBox">
                 <p class="sb-kicker">Did you mean?</p>
                 <div class="sb-clarify-chips" id="clarifyChips"></div>
-            </div>
-
-            <div class="sb-vocab-hint">
-                <p class="sb-kicker">Supported ASL signs</p>
-                <p class="sb-vocab-line" id="vocabLine"></p>
             </div>
         </div>
 
@@ -367,24 +370,86 @@
                 <canvas id="sbAvatar"></canvas>
                 <p class="sb-demo-hint" id="howHint">Watch the model, then copy the ASL sign.</p>
             </div>
+            <section class="sb-score-card" id="practiceScoreCard" aria-live="polite">
+                <div class="sb-score-top">
+                    <p class="sb-kicker">Accuracy</p>
+                    <p class="sb-score-value" id="practiceScoreValue">—</p>
+                </div>
+                <div class="sb-conf-track" aria-hidden="true"><span class="sb-conf-bar" id="practiceScoreBar"></span></div>
+                <p class="sb-score-note" id="practiceScoreNote">Show the sign to the camera. This score comes from the hand tracker.</p>
+                <ul class="sb-score-tips" id="practiceTips"></ul>
+            </section>
         </div>
     </aside>
 </main>
 
 <section class="sb-page sb-page-learn" id="pageLearn" data-page-view="learn" hidden>
-    <div class="sb-page-inner">
+    <div class="sb-page-inner" id="learnCatalog">
         <p class="sb-kicker">Learn</p>
-        <h1 class="sb-hero-title">ASL signs this app recognises</h1>
-        <div class="sb-card-grid" id="learnGrid"></div>
+        <h1 class="sb-hero-title">Categories</h1>
+        <p class="sb-hero-lead">Pick a category to open its words.</p>
+        <div class="sb-learn-tools">
+            <input class="sb-learn-search" id="learnSearch" type="search" placeholder="Search categories or words" aria-label="Search categories or words" autocomplete="off">
+            <div class="sb-learn-filters" id="learnFilters" role="group" aria-label="Filter categories"></div>
+            <p class="sb-learn-count" id="learnCount" aria-live="polite"></p>
+        </div>
+        <div class="sb-cat-wrap">
+            <button type="button" class="sb-round-btn" id="learnCatPrev" aria-label="Previous categories">‹</button>
+            <div class="sb-cat-row" id="learnCats" tabindex="0" aria-label="Word categories"></div>
+            <p class="sb-learn-empty" id="learnEmpty" hidden>No categories match that search.</p>
+            <button type="button" class="sb-round-btn is-next" id="learnCatNext" aria-label="Next categories">›</button>
+        </div>
+    </div>
+    <div class="sb-learn-detail" id="learnShelf" hidden>
+        <div class="sb-page-inner">
+            <button type="button" class="sb-learn-back" id="learnShelfClose">Back</button>
+            <p class="sb-kicker">Learn</p>
+            <h1 class="sb-hero-title" id="learnShelfTitle">Greetings</h1>
+            <p class="sb-hero-lead" id="learnShelfBlurb"></p>
+            <div class="sb-word-grid" id="learnGrid"></div>
+        </div>
     </div>
 </section>
 
-<section class="sb-page sb-page-emergency" id="pageEmergency" data-page-view="emergency" hidden>
+<section class="sb-page sb-page-about" id="pageAbout" data-page-view="about" hidden>
     <div class="sb-page-inner">
-        <p class="sb-kicker">Emergency</p>
-        <h1 class="sb-hero-title">Urgent signs</h1>
-        <p class="sb-hero-lead">These phrases are for showing to someone nearby. For a real emergency, contact your local emergency services.</p>
-        <div class="sb-card-grid" id="emergencyGrid"></div>
+        <p class="sb-kicker">About</p>
+        <h1 class="sb-hero-title">SignBridge</h1>
+        <p class="sb-hero-lead">Bridging communication through signs.</p>
+        <div class="sb-card-grid">
+            <article class="sb-sign-card">
+                <h2>What this is</h2>
+                <p>SignBridge is an academic prototype for everyday conversations between Malaysian Sign Language (BIM) users and people who do not sign. A recognised sign can become written words, so the exchange can continue.</p>
+            </article>
+            <article class="sb-sign-card">
+                <h2>Who it is for</h2>
+                <p>It is meant for simple, practical moments: greetings, asking for help, finding a place, or practising common words. It is a study tool and a demo, not a certified interpreting service.</p>
+            </article>
+            <article class="sb-sign-card">
+                <h2>Translate</h2>
+                <p>The camera button on the picture opens the browser camera. A real BIM result appears only after a model trained on those signs is connected. The written line can be spoken aloud.</p>
+            </article>
+            <article class="sb-sign-card">
+                <h2>Practice</h2>
+                <p>Practice watches the hand with the on-device tracker and scores how close the shape and motion are to the lesson. It lists what to adjust on the way to 100%. That score is practice feedback, not a formal BIM grade.</p>
+            </article>
+            <article class="sb-sign-card">
+                <h2>Learn</h2>
+                <p>Learn groups everyday words into categories such as greetings, help, numbers, colours, school, and transport. You can search and filter them, hear a word, and read a short meaning. The photos illustrate the topic. They are not diagrams of a sign, and new study words do not invent a BIM handshape.</p>
+            </article>
+            <article class="sb-sign-card">
+                <h2>Languages</h2>
+                <p>You choose the written language on Translate. English, Bahasa Melayu, Mandarin, and Tamil for the placeholder signs come from a glossary stored in the app. Words the glossary does not cover stay labelled rather than being guessed. This is not a live translation service.</p>
+            </article>
+            <article class="sb-sign-card">
+                <h2>On this computer</h2>
+                <p>Finished translations and personalised signs are saved in a local database on this computer. Camera pictures are not kept. The Roboflow key stays on the server and is never placed in the page.</p>
+            </article>
+            <article class="sb-sign-card">
+                <h2>Please note</h2>
+                <p>SignBridge does not replace a professional sign language interpreter. Lighting, framing, and the signs a connected model was trained on all change the result. The name list in the app is vocabulary, not proof that those signs are recognised.</p>
+            </article>
+        </div>
     </div>
 </section>
 
@@ -424,6 +489,7 @@
     <span id="calBar"></span>
     <p id="calSummary"></p>
     <div id="callTimer"></div>
+    <canvas id="sbCapture" width="640" height="480"></canvas>
 </div>
 
 <script>window.CC_SIGNBRIDGE = { userId: 'local', mode: 'translate', dialect: 'ASL' };</script>
@@ -431,7 +497,7 @@
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script src="languages.js?v=1"></script>
-<script src="signbridge.js?v=9"></script>
+    <script src="signbridge.js?v=30"></script>
 <script src="home.js?v=16"></script>
 </body>
 </html>
