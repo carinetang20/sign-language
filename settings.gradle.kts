@@ -20,5 +20,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "SignBridge"
+rootProject.name = "2Sign"
 include(":app")

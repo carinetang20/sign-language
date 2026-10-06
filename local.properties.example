@@ -1,6 +1,16 @@
 ## This file is intentionally empty as a template reference.
 ## Copy these keys into your gitignored local.properties (do not commit secrets).
 
-# TRANSLATION_API_KEY=YOUR_API_KEY_HERE
-# TRANSLATION_API_BASE_URL=TODO_API_BASE_URL
+# Address of the 2Sign server (python3 server.py), with a trailing slash.
+#   Android emulator -> your computer:   http://10.0.2.2:8080/
+#   Real phone:                          http://<computer-LAN-IP>:8080/
+#     (start the server with TWOSIGN_HOST=0.0.0.0 on a network you trust)
+#   Release builds need https://.
+# TRANSLATION_API_BASE_URL=http://10.0.2.2:8080/
+
+# Set to false to use the server instead of the built-in sample result.
 # USE_MOCK_TRANSLATION=true
+
+# Optional. The 2Sign server does not need a key; this is sent as X-API-Key
+# for a reverse proxy in front of it.
+# TRANSLATION_API_KEY=

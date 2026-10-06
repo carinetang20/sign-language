@@ -2,6 +2,7 @@
 
 import itertools
 import threading
+import time
 
 from config.roboflow import BIM_SIGNS, load_settings, public_status
 from services.roboflow_service import (
@@ -30,7 +31,7 @@ def failure(code, confidence=None):
     return payload
 
 
-def _success(class_name, confidence, language, demo=False):
+def _success(class_name, confidence, language, demo=False, latency_ms=None):
     known = class_name in BIM_SIGNS
     label = label_for(class_name)
     gloss = translations_for(class_name) if known else None
@@ -46,6 +47,8 @@ def _success(class_name, confidence, language, demo=False):
         "translatedText": translated,
         "translations": gloss,
     }
+    if latency_ms is not None:
+        payload["latencyMs"] = round(float(latency_ms), 1)
     if demo:
         payload["message"] = (
             "Demo Mode. This sample prediction did not come from the Roboflow model."
@@ -91,8 +94,16 @@ def parse_upload(body, content_type):
         if data.endswith(b"\r\n"):
             data = data[:-2]
         header = header_blob.decode("utf-8", "replace")
+        # Only the Content-Disposition line names the field. Other part headers
+        # (Content-Type, Content-Length) follow it on their own lines, and some
+        # clients such as OkHttp put the name last on that line.
+        disposition = ""
+        for line in header.splitlines():
+            if line.lower().startswith("content-disposition"):
+                disposition = line
+                break
         name = ""
-        for token in header.split(";"):
+        for token in disposition.split(";"):
             token = token.strip()
             if token.lower().startswith("name="):
                 name = token.split("=", 1)[1].strip().strip('"')
@@ -116,6 +127,7 @@ def recognize(image_bytes, language="en"):
     if not settings["api_key"] or not settings["model"] or not settings["version"]:
         return 503, failure("not_configured")
 
+    started = time.perf_counter()
     try:
         class_name, confidence = infer_image(image_bytes, settings)
     except RoboflowError as err:
@@ -126,14 +138,19 @@ def recognize(image_bytes, language="en"):
         if err.code == "timeout":
             status = 504
         return status, failure(err.code)
+    latency_ms = (time.perf_counter() - started) * 1000.0
 
     if not class_name:
         return 200, failure("no_sign")
 
     if confidence < settings["threshold"]:
-        return 200, failure("low_confidence", confidence)
+        payload = failure("low_confidence", confidence)
+        payload["latencyMs"] = round(latency_ms, 1)
+        return 200, payload
 
-    return 200, _success(class_name, confidence, language, demo=False)
+    return 200, _success(
+        class_name, confidence, language, demo=False, latency_ms=latency_ms
+    )
 
 
 def status():

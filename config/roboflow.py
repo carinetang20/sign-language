@@ -1,29 +1,117 @@
-"""Roboflow settings for SignBridge. The API key is read from the environment only."""
+"""Roboflow settings for 2Sign. The API key is read from the environment only."""
 
 import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-# Placeholder BIM classes. These names are a vocabulary map, not proof that a
-# Roboflow model has been trained to recognise them.
+# Class names expected from a BIM Roboflow model. These are vocabulary labels for
+# the API response — they are only meaningful after the deployed model is trained
+# with matching class names.
 BIM_SIGNS = {
-    "hello": "Hello",
-    "thank_you": "Thank You",
-    "yes": "Yes",
-    "no": "No",
-    "help": "Help",
-    "sorry": "Sorry",
-    "please": "Please",
-    "water": "Water",
-    "food": "Food",
-    "hospital": "Hospital",
-    "school": "School",
-    "home": "Home",
+    "agong": "Yang di-Pertuan Agong",
+    "archery": "Archery",
+    "athlete": "Athlete",
+    "bad": "Bad",
+    "badminton": "Badminton",
+    "bathroom": "Bathroom",
+    "book": "Book",
+    "brunei": "Brunei",
+    "car": "Car",
+    "court": "Court",
+    "datuk": "Datuk",
+    "dia": "He / She",
+    "ear": "Ear",
+    "education": "Education",
     "emergency": "Emergency",
+    "eye": "Eye",
+    "family": "Family",
+    "father": "Father",
+    "fire": "Fire",
+    "flood": "Flood",
+    "food": "Food",
     "good": "Good",
+    "goodbye": "Goodbye",
+    "government": "Government",
+    "gymnastics": "Gymnastics",
+    "haji": "Haji",
+    "hall": "Hall",
+    "hari_raya": "Hari Raya",
+    "hello": "Hello",
+    "help": "Help",
+    "home": "Home",
+    "hospital": "Hospital",
+    "i": "I",
+    "injection": "Injection",
+    "johor": "Johor",
+    "kami": "We (excluding you)",
+    "kedah": "Kedah",
+    "kelantan": "Kelantan",
+    "king": "King",
+    "kita": "We (including you)",
+    "klang": "Klang",
+    "kuala_lumpur": "Kuala Lumpur",
+    "labuan": "Labuan",
+    "library": "Library",
+    "look": "Look",
+    "love": "Love",
+    "malaysia": "Malaysia",
+    "medina": "Medina",
+    "meeting": "Meeting",
+    "melaka": "Melaka",
+    "merdeka": "Merdeka",
+    "miss": "Miss (long for)",
+    "morning": "Morning",
+    "mother": "Mother",
+    "museum": "Museum",
+    "name": "Name",
     "need": "Need",
+    "negeri_sembilan": "Negeri Sembilan",
+    "no": "No",
+    "ok": "OK",
+    "olympics": "Olympics",
+    "onion": "Onion",
+    "pahang": "Pahang",
+    "passed_away": "Passed away",
+    "penang": "Penang",
+    "people": "People",
+    "perak": "Perak",
+    "percent": "Percent",
+    "perlis": "Perlis",
+    "phone": "Phone",
+    "plane": "Plane",
+    "plant": "Plant",
+    "please": "Please",
+    "pull": "Pull",
+    "push": "Push",
+    "quran": "Al-Quran",
+    "repeat": "Repeat",
+    "sabah": "Sabah",
+    "sarawak": "Sarawak",
+    "school": "School",
+    "science": "Science",
+    "selamat_hari_raya": "Selamat Hari Raya",
+    "selangor": "Selangor",
+    "sepak_takraw": "Sepak takraw",
+    "shah_alam": "Shah Alam",
+    "shipwreck": "Shipwreck",
+    "sorry": "Sorry",
     "stop": "Stop",
+    "terengganu": "Terengganu",
+    "thank_you": "Thank you",
+    "they": "They",
+    "time": "Time",
+    "tongue": "Tongue",
+    "umrah": "Umrah",
+    "understand": "Understand",
+    "want": "Want",
+    "water": "Water",
+    "weightlifting": "Weightlifting",
+    "what": "What",
+    "where": "Where",
+    "year": "Year",
+    "yes": "Yes",
+    "you": "You",
 }
 
 
@@ -65,9 +153,9 @@ def _threshold():
 
 def load_settings():
     load_env_file()
-    task = (os.environ.get("ROBOFLOW_TASK") or "detect").strip().lower()
+    task = (os.environ.get("ROBOFLOW_TASK") or "classify").strip().lower()
     if task not in {"detect", "classify"}:
-        task = "detect"
+        task = "classify"
     return {
         "api_key": (os.environ.get("ROBOFLOW_API_KEY") or "").strip(),
         "model": (os.environ.get("ROBOFLOW_MODEL") or "").strip(),
@@ -82,6 +170,27 @@ def public_status(settings=None):
     """Status safe to send to the browser. Never includes the API key."""
     settings = settings or load_settings()
     configured = bool(settings["api_key"] and settings["model"] and settings["version"])
+    bim_lstm = {}
+    try:
+        from services import bim_lstm_service
+
+        bim_lstm = bim_lstm_service.status()
+    except Exception:
+        bim_lstm = {"modelLoaded": False}
+    bim_match = {"loaded": False}
+    try:
+        from services import bim_match as bim_match_service
+
+        bim_match = bim_match_service.status()
+    except Exception:
+        pass
+    engine = "local"
+    if settings["demo_mode"]:
+        engine = "demo"
+    elif configured:
+        engine = "roboflow"
+    elif bim_lstm.get("modelLoaded"):
+        engine = "bim-lstm"
     return {
         "success": True,
         "demoMode": settings["demo_mode"],
@@ -91,5 +200,15 @@ def public_status(settings=None):
         "task": settings["task"],
         "confidenceThreshold": settings["threshold"],
         "signSpeak": bool((os.environ.get("SIGN_SPEAK_API_KEY") or "").strip()),
+        "engine": engine,
+        "bimLstm": bim_lstm,
+        "bimMatch": bim_match,
         "vocabulary": [{"id": key, "label": label} for key, label in BIM_SIGNS.items()],
+        "landmarks": _landmark_status(),
     }
+
+
+def _landmark_status():
+    from services.landmark_live import landmark_status
+
+    return landmark_status()

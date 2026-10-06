@@ -58,8 +58,11 @@ node_modules/
 __pycache__/
 *.pyc
 
-# Local SignBridge SQLite database
+# Local 2Sign SQLite database
 data/
+
+# Generated Roboflow upload frames (rebuild with scripts/prepare_roboflow_dataset.py)
+dataset/roboflow_upload/
 
 # Kotlin
 .kotlin/

@@ -21,7 +21,7 @@ class TextToSpeechManager(context: Context) : TextToSpeech.OnInitListener {
 
     fun speak(text: String) {
         if (!ready || text.isBlank()) return
-        tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "signbridge-tts")
+        tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "2sign-tts")
     }
 
     fun stop() {

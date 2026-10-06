@@ -14,8 +14,8 @@ import org.junit.Test
  * Tests for [TranslationRepositoryImpl] using mocked API responses
  * (no real network calls).
  *
- * Without a configured base URL + API key in BuildConfig, the impl
- * fails fast with NotConfigured — the expected production-safe default.
+ * Without a server address in BuildConfig, translateSign fails fast with
+ * NotConfigured, which is the safe default.
  */
 class TranslationRepositoryImplTest {
 
@@ -23,7 +23,7 @@ class TranslationRepositoryImplTest {
     private val repo = TranslationRepositoryImpl(api, DefaultImageRequestBuilder())
 
     @Test
-    fun translateSign_fails_when_api_not_configured() = runTest {
+    fun translateSign_fails_when_server_not_configured() = runTest {
         val result = repo.translateSign(TranslationInput(byteArrayOf(1)))
         assertThat(result.exceptionOrNull())
             .isInstanceOf(TranslationError.NotConfigured::class.java)
@@ -37,24 +37,66 @@ class TranslationRepositoryImplTest {
     }
 
     @Test
-    fun response_mapping_empty_fields_become_empty_translation_error() = runTest {
-        val response = TranslationResponse()
-        assertThat(response.detectedSign).isNull()
-        assertThat(response.translatedText).isNull()
-        assertThat(response.confidence).isNull()
+    fun maps_successful_recognition() {
+        val result = repo.mapResponse(
+            TranslationResponse(
+                success = true,
+                prediction = "thank_you",
+                label = "Thank you",
+                translatedText = "Terima kasih",
+                confidence = 0.91f,
+                knownVocabulary = true
+            )
+        ).getOrThrow()
+        assertThat(result.detectedSign).isEqualTo("Thank you")
+        assertThat(result.translatedText).isEqualTo("Terima kasih")
+        assertThat(result.confidence).isWithin(0.001f).of(0.91f)
+        assertThat(result.isDemo).isFalse()
     }
-}
 
-class TranslationResponseParsingTest {
     @Test
-    fun parses_typical_success_shape_when_fields_present() {
-        val response = TranslationResponse(
-            detectedSign = "HELLO",
-            translatedText = "Hello",
-            confidence = 0.91f
-        )
-        assertThat(response.detectedSign).isEqualTo("HELLO")
-        assertThat(response.translatedText).isEqualTo("Hello")
-        assertThat(response.confidence).isWithin(0.001f).of(0.91f)
+    fun demo_predictions_are_flagged() {
+        val result = repo.mapResponse(
+            TranslationResponse(success = true, prediction = "hello", label = "Hello", demo = true)
+        ).getOrThrow()
+        assertThat(result.isDemo).isTrue()
+        assertThat(result.translatedText).isEqualTo("Hello")
+    }
+
+    @Test
+    fun no_sign_and_low_confidence_become_empty_translation_with_server_message() {
+        val failure = repo.mapResponse(
+            TranslationResponse(success = false, code = "low_confidence", message = "Try again.")
+        ).exceptionOrNull()
+        assertThat(failure).isInstanceOf(TranslationError.EmptyTranslation::class.java)
+        assertThat((failure as TranslationError).userMessage).isEqualTo("Try again.")
+    }
+
+    @Test
+    fun empty_response_becomes_empty_translation_error() {
+        assertThat(repo.mapResponse(TranslationResponse()).exceptionOrNull())
+            .isInstanceOf(TranslationError.EmptyTranslation::class.java)
+    }
+
+    @Test
+    fun class_outside_the_glossary_is_unsupported() {
+        val failure = repo.mapResponse(
+            TranslationResponse(success = true, prediction = "mystery", knownVocabulary = false)
+        ).exceptionOrNull()
+        assertThat(failure).isInstanceOf(TranslationError.UnsupportedSign::class.java)
+    }
+
+    @Test
+    fun http_failures_use_the_server_message() {
+        val body = """{"success":false,"code":"not_configured","message":"Add a Roboflow model."}"""
+        val error = repo.mapHttpFailure(503, body)
+        assertThat(error).isInstanceOf(TranslationError.NotConfigured::class.java)
+        assertThat(error.userMessage).isEqualTo("Add a Roboflow model.")
+    }
+
+    @Test
+    fun http_failures_without_a_readable_body_use_generic_messages() {
+        assertThat(repo.mapHttpFailure(502, "<html>")).isInstanceOf(TranslationError.ServerError::class.java)
+        assertThat(repo.mapHttpFailure(404, null)).isInstanceOf(TranslationError.NotFound::class.java)
     }
 }

@@ -38,13 +38,13 @@ android {
             "TRANSLATION_API_KEY",
             "\"${localProp("TRANSLATION_API_KEY")}\""
         )
-        // TODO: Replace with actual API base URL from provider documentation.
+        // Address of the 2Sign server (server.py), e.g. http://10.0.2.2:8080/ on the emulator.
         buildConfigField(
             "String",
             "TRANSLATION_API_BASE_URL",
             "\"${localProp("TRANSLATION_API_BASE_URL", "TODO_API_BASE_URL")}\""
         )
-        // Use mock repository until a real provider is configured.
+        // Use the mock repository until a server address is configured.
         buildConfigField(
             "boolean",
             "USE_MOCK_TRANSLATION",

@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Serve the SignBridge site and a local SQLite database on one port."""
+"""Serve the 2Sign site and a local SQLite database on one port."""
 
 import base64
 import hashlib
 import json
+import os
 import sqlite3
 import sys
 import time
@@ -18,13 +19,20 @@ if str(ROOT) not in sys.path:
 
 from config.roboflow import load_env_file
 from routes.recognition import parse_upload, recognize, status as recognition_status
+from services.landmark_live import serve as serve_landmarks
+from services.bim_detect_live import serve as serve_bim_detect
+from services.bim_match_live import serve as serve_bim_match
+from services import bim_lstm_service
 from services.signspeak_live import GUID, configured as signspeak_configured, relay as relay_signspeak
 
 WEB = ROOT / "web"
 MAX_IMAGE_BYTES = 8_000_000
-DB_PATH = ROOT / "data" / "signbridge.db"
-HOST = "127.0.0.1"
-PORT = 8080
+DB_PATH = ROOT / "data" / "2sign.db"
+# Loopback by default. A real phone can only reach the server if this is set to
+# 0.0.0.0, which exposes every endpoint (including Roboflow-backed recognition)
+# to the local network, so only do that on a network you trust.
+HOST = os.environ.get("TWOSIGN_HOST", "127.0.0.1")
+PORT = int(os.environ.get("TWOSIGN_PORT", "8080"))
 
 
 def connect():
@@ -96,7 +104,7 @@ class SignBridgeHandler(SimpleHTTPRequestHandler):
     def do_GET(self):
         parsed = urlparse(self.path)
         if parsed.path == "/api/health":
-            self.send_json(200, {"ok": True, "engine": "sqlite", "file": "data/signbridge.db"})
+            self.send_json(200, {"ok": True, "engine": "sqlite", "file": "data/2sign.db"})
             return
         if parsed.path == "/api/history":
             self.list_history(parsed)
@@ -108,10 +116,42 @@ class SignBridgeHandler(SimpleHTTPRequestHandler):
             code, payload = recognition_status()
             self.send_json(code, payload)
             return
+        if parsed.path == "/api/evaluation":
+            self.send_evaluation()
+            return
         if parsed.path == "/api/live-translate":
             self.live_translate()
             return
+        if parsed.path == "/api/live-landmarks":
+            self.live_landmarks()
+            return
+        if parsed.path == "/api/bim-detect":
+            self.bim_detect()
+            return
+        if parsed.path == "/api/bim-match":
+            self.bim_match()
+            return
+        if parsed.path == "/api/bim-lstm/status":
+            self.send_json(200, bim_lstm_service.status())
+            return
         super().do_GET()
+
+    def begin_websocket(self):
+        """Switch this request to a WebSocket. An error JSON response means it did not."""
+        if self.headers.get("Upgrade", "").lower() != "websocket":
+            self.send_json(426, {"error": "A live socket is required."})
+            return False
+        client_key = self.headers.get("Sec-WebSocket-Key", "").strip()
+        if not client_key:
+            self.send_json(400, {"error": "Missing socket key."})
+            return False
+        accept = base64.b64encode(hashlib.sha1((client_key + GUID).encode("ascii")).digest()).decode("ascii")
+        self.send_response(101, "Switching Protocols")
+        self.send_header("Upgrade", "websocket")
+        self.send_header("Connection", "Upgrade")
+        self.send_header("Sec-WebSocket-Accept", accept)
+        self.end_headers()
+        return True
 
     def live_translate(self):
         """Upgrade to a WebSocket and relay video slices to Sign-Speak."""
@@ -122,20 +162,39 @@ class SignBridgeHandler(SimpleHTTPRequestHandler):
         if not signspeak_configured():
             self.send_json(503, {"error": "Add SIGN_SPEAK_API_KEY to the server .env."})
             return
-        client_key = self.headers.get("Sec-WebSocket-Key", "").strip()
-        if not client_key:
-            self.send_json(400, {"error": "Missing socket key."})
+        if not self.begin_websocket():
             return
-        accept = base64.b64encode(hashlib.sha1((client_key + GUID).encode("ascii")).digest()).decode("ascii")
-        self.send_response(101, "Switching Protocols")
-        self.send_header("Upgrade", "websocket")
-        self.send_header("Connection", "Upgrade")
-        self.send_header("Sec-WebSocket-Accept", accept)
-        self.end_headers()
         try:
             relay_signspeak(self.rfile, self.request.sendall)
         except Exception as exc:
             print("live-translate closed: " + type(exc).__name__)
+
+    def live_landmarks(self):
+        """Upgrade to a WebSocket and read MediaPipe landmark frames."""
+        if not self.begin_websocket():
+            return
+        try:
+            serve_landmarks(self.rfile, self.request.sendall)
+        except Exception as exc:
+            print("live-landmarks closed: " + type(exc).__name__)
+
+    def bim_detect(self):
+        """Upgrade to a WebSocket for bimsigner-style Holistic + LSTM detection."""
+        if not self.begin_websocket():
+            return
+        try:
+            serve_bim_detect(self.rfile, self.request.sendall, language="en")
+        except Exception as exc:
+            print("bim-detect closed: " + type(exc).__name__)
+
+    def bim_match(self):
+        """Upgrade to a WebSocket for landmark template matching of filmed BIM signs."""
+        if not self.begin_websocket():
+            return
+        try:
+            serve_bim_match(self.rfile, self.request.sendall)
+        except Exception as exc:
+            print("bim-match closed: " + type(exc).__name__)
 
     def do_POST(self):
         parsed = urlparse(self.path)
@@ -345,6 +404,29 @@ class SignBridgeHandler(SimpleHTTPRequestHandler):
             self.send_header("Cache-Control", "no-store")
         super().end_headers()
 
+    def send_evaluation(self):
+        path = ROOT / "dataset" / "results.json"
+        if not path.is_file():
+            self.send_json(
+                200,
+                {
+                    "pending": True,
+                    "message": "Run: python3 scripts/run_roboflow_eval.py",
+                    "accuracy": None,
+                    "precision": None,
+                    "recall": None,
+                    "f1": None,
+                    "samples": 0,
+                },
+            )
+            return
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            self.send_json(500, {"pending": True, "message": "Could not read results.json"})
+            return
+        self.send_json(200, payload)
+
     def send_json(self, status, payload):
         raw = json.dumps(payload).encode("utf-8")
         self.send_response(status)
@@ -358,7 +440,7 @@ class SignBridgeHandler(SimpleHTTPRequestHandler):
 def main():
     connect().close()
     server = ThreadingHTTPServer((HOST, PORT), SignBridgeHandler)
-    print(f"SignBridge http://{HOST}:{PORT}  database {DB_PATH.relative_to(ROOT)}", flush=True)
+    print(f"2Sign http://{HOST}:{PORT}  database {DB_PATH.relative_to(ROOT)}", flush=True)
     server.serve_forever()
 
 

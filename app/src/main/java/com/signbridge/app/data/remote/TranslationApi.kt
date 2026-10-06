@@ -1,39 +1,28 @@
 package com.signbridge.app.data.remote
 
 import okhttp3.MultipartBody
-import okhttp3.RequestBody
-import retrofit2.http.Body
+import retrofit2.http.GET
 import retrofit2.http.Multipart
 import retrofit2.http.POST
 import retrofit2.http.Part
 
 /**
- * Retrofit service for the third-party translation API.
- *
- * TODO: Replace endpoint path, HTTP method, and parts/body with the
- * provider's documented contract. Do not invent a working endpoint.
+ * Retrofit service for the 2Sign server (server.py in this repository).
  */
 interface TranslationApi {
 
     /**
-     * JSON-style placeholder. Use only after documenting the real request shape.
-     *
-     * TODO: Replace with actual API endpoint.
-     */
-    @POST("TODO_REPLACE_ENDPOINT")
-    suspend fun translateSign(
-        @Body request: TranslationRequest
-    ): TranslationResponse
-
-    /**
-     * Multipart placeholder if the provider requires file upload.
-     *
-     * TODO: Replace with actual multipart endpoint and part names.
+     * Single-photo recognition. Needs a Roboflow model configured on the server
+     * (or the server's demo mode); the landmark matcher is only used by the live
+     * socket, which needs a stream of frames rather than one photo.
      */
     @Multipart
-    @POST("TODO_REPLACE_ENDPOINT")
-    suspend fun translateSignMultipart(
+    @POST("api/recognize")
+    suspend fun recognize(
         @Part image: MultipartBody.Part,
-        @Part("metadata") metadata: RequestBody
+        @Part language: MultipartBody.Part
     ): TranslationResponse
+
+    @GET("api/health")
+    suspend fun health(): HealthResponse
 }

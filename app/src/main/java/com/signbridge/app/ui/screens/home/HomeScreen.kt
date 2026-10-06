@@ -42,7 +42,7 @@ fun HomeScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text(
-            text = "Welcome to SignBridge 👋",
+            text = "Welcome to 2Sign 👋",
             style = MaterialTheme.typography.headlineLarge,
             color = MaterialTheme.colorScheme.onBackground
         )
@@ -74,7 +74,7 @@ fun HomeScreen(
         }
 
         HomeLinkCard("Learn BIM", "Browse signs and meanings", Icons.Outlined.MenuBook, onLearn)
-        HomeLinkCard("Supported Signs", "Placeholder list pending API docs", Icons.Outlined.BackHand, onSupportedSigns)
+        HomeLinkCard("Supported Signs", "BIM signs in the 2Sign vocabulary", Icons.Outlined.BackHand, onSupportedSigns)
         HomeLinkCard("Translation History", "Review past translations", Icons.Outlined.History, onHistory)
         HomeLinkCard("Settings", "Preferences and service status", Icons.Outlined.Settings, onSettings)
         HomeLinkCard("About", "Project information", Icons.Outlined.Info, onAbout)

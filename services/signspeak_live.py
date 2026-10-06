@@ -93,7 +93,7 @@ def transcript(payload):
         words.append(word)
     text = " ".join(words).strip()
     if not text:
-        return None
+        return {"unclear": True}
     return {"text": text}
 
 

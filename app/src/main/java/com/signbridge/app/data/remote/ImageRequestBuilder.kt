@@ -2,16 +2,8 @@ package com.signbridge.app.data.remote
 
 import com.signbridge.app.data.model.TranslationInput
 
-/**
- * Isolates provider-specific image packaging (Base64, multipart, raw bytes, etc.).
- *
- * Do not assume the API format until documentation is available.
- */
+/** Packages a captured frame for upload. */
 interface ImageRequestBuilder {
-    /**
-     * TODO: Replace preparation steps according to provider documentation
-     * (resize, compress, Base64, multipart, etc.).
-     */
     fun prepare(input: TranslationInput): PreparedImageRequest
 }
 
@@ -38,15 +30,10 @@ data class PreparedImageRequest(
 }
 
 /**
- * Default builder: passes through JPEG bytes without inventing encoding.
- * Swap/extend when the provider specifies Base64 or multipart requirements.
+ * The camera layer already scales and JPEG-encodes the frame, so the bytes are
+ * uploaded as they are.
  */
 class DefaultImageRequestBuilder : ImageRequestBuilder {
-    override fun prepare(input: TranslationInput): PreparedImageRequest {
-        // TODO: Resize / compress / encode according to provider documentation.
-        return PreparedImageRequest(
-            bytes = input.imageBytes,
-            mimeType = input.mimeType
-        )
-    }
+    override fun prepare(input: TranslationInput): PreparedImageRequest =
+        PreparedImageRequest(bytes = input.imageBytes, mimeType = input.mimeType)
 }

@@ -1,5 +1,6 @@
 package com.signbridge.app.data.repository
 
+import com.google.gson.Gson
 import com.signbridge.app.data.model.TranslationError
 import com.signbridge.app.data.model.TranslationInput
 import com.signbridge.app.data.model.TranslationResult
@@ -7,19 +8,19 @@ import com.signbridge.app.data.remote.ApiConfig
 import com.signbridge.app.data.remote.ApiErrorMapper
 import com.signbridge.app.data.remote.ImageRequestBuilder
 import com.signbridge.app.data.remote.TranslationApi
-import com.signbridge.app.data.remote.TranslationRequest
 import com.signbridge.app.data.remote.TranslationResponse
+import kotlinx.coroutines.CancellationException
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.toRequestBody
+import retrofit2.HttpException
 
 /**
- * Real API-backed repository.
+ * Single-photo translation through the 2Sign server's `POST /api/recognize`.
  *
- * Until provider documentation is supplied, [translateSign] fails fast with
- * [TranslationError.NotConfigured] rather than calling a fake endpoint.
- *
- * Architecture is ready for:
- *   App → TranslationRepositoryImpl → TranslationApi → External API
- * and later:
- *   App → TranslationRepositoryImpl → Our Backend → External API
+ * The server answers from its Roboflow model, so this path only works when that
+ * model is configured there (or the server is in its labelled demo mode). Live
+ * recognition with the landmark matcher goes through [com.signbridge.app.data.live.LiveMatchClient].
  */
 class TranslationRepositoryImpl(
     private val api: TranslationApi,
@@ -35,51 +36,92 @@ class TranslationRepositoryImpl(
         }
 
         return try {
-            // Prepare image in a provider-isolated way.
             val prepared = imageRequestBuilder.prepare(input)
-
-            // TODO: Replace request construction according to provider documentation.
-            // Currently we do not invent Base64 / multipart / JSON field mappings.
-            @Suppress("UNUSED_VARIABLE")
-            val unusedPrepared = prepared
-
-            val response: TranslationResponse = api.translateSign(
-                // TODO: Replace request body according to provider documentation.
-                TranslationRequest()
+            val image = MultipartBody.Part.createFormData(
+                "image",
+                prepared.fileName,
+                prepared.bytes.toRequestBody(prepared.mimeType.toMediaType())
             )
-
-            mapResponse(response)
+            val language = MultipartBody.Part.createFormData("language", input.language)
+            mapResponse(api.recognize(image, language))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: HttpException) {
+            Result.failure(mapHttpFailure(e.code(), e.response()?.errorBody()?.string()))
         } catch (t: Throwable) {
             Result.failure(ApiErrorMapper.map(t))
         }
     }
 
     override suspend fun testConnection(): Result<Unit> {
-        // TODO: Implement once the actual provider's health/test endpoint is documented.
-        return if (ApiConfig.isConfigured()) {
-            // Do not claim success without a real probe.
-            Result.failure(TranslationError.Unavailable())
-        } else {
-            Result.failure(TranslationError.NotConfigured())
+        if (!ApiConfig.isConfigured()) {
+            return Result.failure(TranslationError.NotConfigured())
+        }
+        return try {
+            if (api.health().ok == true) {
+                Result.success(Unit)
+            } else {
+                Result.failure(TranslationError.Unavailable())
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (t: Throwable) {
+            Result.failure(ApiErrorMapper.map(t))
         }
     }
 
-    private fun mapResponse(response: TranslationResponse): Result<TranslationResult> {
-        // TODO: Replace response mapping according to provider documentation.
-        val sign = response.detectedSign?.trim().orEmpty()
-        val text = response.translatedText?.trim().orEmpty()
-
-        if (sign.isEmpty() && text.isEmpty()) {
-            return Result.failure(TranslationError.EmptyTranslation())
+    internal fun mapResponse(response: TranslationResponse): Result<TranslationResult> {
+        val prediction = response.prediction?.trim().orEmpty()
+        if (response.success != true || prediction.isEmpty()) {
+            return Result.failure(failureFor(response))
+        }
+        if (response.knownVocabulary == false) {
+            return Result.failure(TranslationError.UnsupportedSign())
         }
 
+        val sign = response.label?.trim().orEmpty().ifEmpty { prediction }
+        val text = response.translatedText?.trim().orEmpty().ifEmpty { sign }
         return Result.success(
             TranslationResult(
-                detectedSign = sign.ifEmpty { "UNKNOWN" },
-                translatedText = text.ifEmpty { sign },
-                confidence = response.confidence, // nullable — do not invent
-                timestamp = System.currentTimeMillis()
+                detectedSign = sign,
+                translatedText = text,
+                confidence = response.confidence,
+                timestamp = System.currentTimeMillis(),
+                isDemo = response.demo == true
             )
         )
+    }
+
+    private fun failureFor(response: TranslationResponse): TranslationError {
+        val message = response.message?.trim().orEmpty()
+        return when (response.code) {
+            "invalid_image" ->
+                if (message.isEmpty()) TranslationError.InvalidImage() else TranslationError.InvalidImage(message)
+            else ->
+                if (message.isEmpty()) TranslationError.EmptyTranslation() else TranslationError.EmptyTranslation(message)
+        }
+    }
+
+    internal fun mapHttpFailure(status: Int, body: String?): TranslationError {
+        val message = serverMessage(body)
+        val fallback = ApiErrorMapper.mapHttp(status)
+        if (message == null) return fallback
+        return when (status) {
+            400 -> TranslationError.InvalidImage(message)
+            401 -> TranslationError.Unauthorized(message)
+            404 -> TranslationError.NotFound(message)
+            503 -> TranslationError.NotConfigured(message)
+            in 500..599 -> TranslationError.ServerError(message)
+            else -> fallback
+        }
+    }
+
+    private fun serverMessage(body: String?): String? {
+        if (body.isNullOrBlank()) return null
+        return try {
+            Gson().fromJson(body, TranslationResponse::class.java)?.message?.trim()?.ifEmpty { null }
+        } catch (_: Exception) {
+            null
+        }
     }
 }

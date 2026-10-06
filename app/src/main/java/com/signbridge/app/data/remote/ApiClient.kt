@@ -8,8 +8,7 @@ import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
 
 /**
- * Builds Retrofit / OkHttp clients for the translation API.
- * Auth headers are placeholders until provider documentation is available.
+ * Builds Retrofit / OkHttp clients for the 2Sign server.
  */
 object ApiClient {
 
@@ -20,17 +19,12 @@ object ApiClient {
         }
 
         val authInterceptor = Interceptor { chain ->
-            val original = chain.request()
-            val builder = original.newBuilder()
-            // TODO: Replace authentication header according to provider documentation.
-            // Example patterns (DO NOT assume which one applies):
-            //   Authorization: Bearer <key>
-            //   X-API-Key: <key>
-            // Never log ApiConfig.apiKey.
+            val builder = chain.request().newBuilder()
+            // The 2Sign server ignores this header; it is for a reverse proxy in
+            // front of it. Never log ApiConfig.apiKey.
             val key = ApiConfig.apiKey
             if (key.isNotBlank()) {
-                // Placeholder header name — replace when docs are available.
-                builder.header("TODO-API-Key-Header", key)
+                builder.header("X-API-Key", key)
             }
             chain.proceed(builder.build())
         }
@@ -57,9 +51,23 @@ object ApiClient {
         retrofit.create(TranslationApi::class.java)
 
     /**
+     * A socket stays open for the whole session, so the read timeout is disabled
+     * and a ping keeps idle connections from being dropped by the network.
+     */
+    fun createWebSocketClient(base: OkHttpClient = createOkHttpClient()): OkHttpClient =
+        base.newBuilder()
+            .readTimeout(0, TimeUnit.MILLISECONDS)
+            .pingInterval(20, TimeUnit.SECONDS)
+            .build()
+
+    /** OkHttp opens `http(s)` URLs as WebSockets, so the base URL scheme is kept. */
+    fun liveMatchUrl(raw: String = ApiConfig.baseUrl): String =
+        normalizeBaseUrl(raw) + "api/bim-match"
+
+    /**
      * Retrofit requires a trailing slash and a parseable HTTP(S) URL.
-     * Placeholder TODO_API_BASE_URL is normalized to a non-routable stub so the
-     * client can be constructed without pretending a real endpoint exists.
+     * An unset base URL is normalized to a non-routable stub so the client can
+     * still be constructed; [ApiConfig.isConfigured] stops requests before use.
      */
     fun normalizeBaseUrl(raw: String): String {
         val trimmed = raw.trim()

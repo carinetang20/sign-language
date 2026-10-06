@@ -33,15 +33,15 @@ fun PrivacyScreen() {
                     style = MaterialTheme.typography.bodyLarge
                 )
                 Text(
-                    "When you tap Translate Sign, a captured image may be sent to the configured external translation API so the service can perform recognition/translation. Images are not uploaded anywhere else by SignBridge.",
+                    "When you tap Translate Sign, a captured image may be sent to the configured external translation API so the service can perform recognition/translation. Images are not uploaded anywhere else by 2Sign.",
                     style = MaterialTheme.typography.bodyLarge
                 )
                 Text(
-                    "SignBridge does not store camera images permanently on the device unless a future requirement explicitly asks for that. Translation history stores text results only (detected sign, translation, optional confidence, date/time).",
+                    "2Sign does not store camera images permanently on the device unless a future requirement explicitly asks for that. Translation history stores text results only (detected sign, translation, optional confidence, date/time).",
                     style = MaterialTheme.typography.bodyLarge
                 )
                 Text(
-                    "SignBridge does not collect unnecessary personal information. API keys are stored in local build configuration and are never displayed in the UI.",
+                    "2Sign does not collect unnecessary personal information. API keys are stored in local build configuration and are never displayed in the UI.",
                     style = MaterialTheme.typography.bodyLarge
                 )
                 Text(

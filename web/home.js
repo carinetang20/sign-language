@@ -8,11 +8,18 @@
 
     var mm = null;
     var particleId = 0;
-    var pointer = { x: 0, y: 0 };
-    var demo = { bm: 'Helo', en: 'Hello', zh: '你好' };
+    var statusTimer = 0;
+    var flowSwiper = null;
+    var AI_STATUS = [
+        'Analyzing sign',
+        'Tracking hand landmarks',
+        'Matching BIM vocabulary',
+        'Confirming prediction'
+    ];
+    var demo = { bm: 'Terima kasih', en: 'Thank you', zh: '谢谢' };
     var productLang = document.getElementById('productLang');
     var pack = window.SB_LANGS;
-    if (productLang && pack && pack.gloss.HELLO) {
+    if (productLang && pack && pack.gloss.THANK_YOU) {
         pack.list.forEach(function (lang) {
             var option = document.createElement('option');
             option.value = lang.id;
@@ -22,7 +29,7 @@
         productLang.value = 'en';
         productLang.addEventListener('change', function () {
             var line = document.getElementById('demoLine');
-            if (line) line.textContent = pack.gloss.HELLO[productLang.value] || 'Hello';
+            if (line) line.textContent = pack.gloss.THANK_YOU[productLang.value] || 'Thank you';
         });
     }
 
@@ -41,15 +48,6 @@
         });
     });
 
-    window.addEventListener('pointermove', function (event) {
-        if (!window.matchMedia('(pointer: fine)').matches) return;
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        pointer.x = event.clientX / window.innerWidth - 0.5;
-        pointer.y = event.clientY / window.innerHeight - 0.5;
-        root.style.setProperty('--mx', pointer.x.toFixed(3));
-        root.style.setProperty('--my', pointer.y.toFixed(3));
-    }, { passive: true });
-
     function stopParticles() {
         if (particleId) cancelAnimationFrame(particleId);
         particleId = 0;
@@ -62,18 +60,46 @@
     function stopMeet() {}
     function startMeet() {}
 
+    function stopAiStatus() {
+        if (statusTimer) window.clearInterval(statusTimer);
+        statusTimer = 0;
+    }
+
+    function startAiStatus() {
+        stopAiStatus();
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var status = document.getElementById('aiStatus');
+        if (!status) return;
+        var index = 0;
+        status.classList.add('is-live');
+        statusTimer = window.setInterval(function () {
+            if (document.body.getAttribute('data-page') !== 'home') {
+                stopAiStatus();
+                return;
+            }
+            index = (index + 1) % AI_STATUS.length;
+            status.childNodes[0].nodeValue = AI_STATUS[index];
+        }, 2200);
+    }
+
     function startParticles() {
         stopParticles();
         if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         var ctx = canvas.getContext('2d');
         var mobile = window.matchMedia('(max-width: 799px)').matches;
         var dots = [];
-        var count = mobile ? 16 : 36;
+        var count = mobile ? 8 : 14;
+        var cinema = document.getElementById('homeCinema');
+        var skip = 0;
 
         function resize() {
             var rect = stage.getBoundingClientRect();
-            canvas.width = Math.max(1, Math.floor(rect.width));
-            canvas.height = Math.max(1, Math.floor(rect.height));
+            var dpr = 1;
+            canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+            canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+            canvas.style.width = rect.width + 'px';
+            canvas.style.height = rect.height + 'px';
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
         resize();
         startParticles.resize = resize;
@@ -84,9 +110,9 @@
             dots.push({
                 x: Math.random(),
                 y: Math.random(),
-                r: 1 + Math.random() * 1.8,
-                s: 0.15 + Math.random() * 0.35,
-                a: 0.25 + Math.random() * 0.45
+                r: 1 + Math.random() * 1.4,
+                s: 0.12 + Math.random() * 0.28,
+                a: 0.22 + Math.random() * 0.35
             });
         }
 
@@ -95,17 +121,28 @@
                 particleId = 0;
                 return;
             }
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            dots.forEach(function (dot) {
-                dot.y -= dot.s / canvas.height;
+            skip = 1 - skip;
+            if (skip) {
+                particleId = requestAnimationFrame(frame);
+                return;
+            }
+            if (cinema && cinema.getBoundingClientRect().bottom < 0) {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particleId = requestAnimationFrame(frame);
+                return;
+            }
+            var width = canvas.clientWidth || canvas.width;
+            var height = canvas.clientHeight || canvas.height;
+            ctx.clearRect(0, 0, width, height);
+            for (i = 0; i < dots.length; i++) {
+                var dot = dots[i];
+                dot.y -= dot.s / height;
                 if (dot.y < 0) dot.y = 1;
-                var x = dot.x * canvas.width + pointer.x * 18;
-                var y = dot.y * canvas.height + pointer.y * 12;
                 ctx.beginPath();
-                ctx.fillStyle = dot.r > 2 ? 'rgba(20,184,166,' + dot.a + ')' : 'rgba(34,197,94,' + dot.a + ')';
-                ctx.arc(x, y, dot.r, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(45,212,191,' + dot.a + ')';
+                ctx.arc(dot.x * width, dot.y * height, dot.r, 0, Math.PI * 2);
                 ctx.fill();
-            });
+            }
             particleId = requestAnimationFrame(frame);
         }
         particleId = requestAnimationFrame(frame);
@@ -119,11 +156,117 @@
         return len;
     }
 
+    var barFrame = 0;
     function syncHomeBar() {
+        if (barFrame) return;
+        barFrame = requestAnimationFrame(function () {
+            barFrame = 0;
+            paintHomeBar();
+        });
+    }
+
+    function paintHomeBar() {
         var cinema = document.getElementById('homeCinema');
         if (!cinema || document.body.getAttribute('data-page') !== 'home') return;
         var past = cinema.getBoundingClientRect().bottom < 86;
         document.body.setAttribute('data-home-bar', past ? 'light' : 'dark');
+    }
+
+    function removeFlowClones() {
+        var wrapper = document.querySelector('#flowSwiper .swiper-wrapper');
+        if (!wrapper) return;
+        wrapper.querySelectorAll('[data-flow-clone]').forEach(function (node) { node.remove(); });
+    }
+
+    function destroyHomeSwipers() {
+        if (flowSwiper) {
+            flowSwiper.destroy(true, true);
+            flowSwiper = null;
+        }
+        removeFlowClones();
+    }
+
+    function addFlowClones() {
+        var wrapper = document.querySelector('#flowSwiper .swiper-wrapper');
+        if (!wrapper) return 0;
+        removeFlowClones();
+        var originals = Array.prototype.slice.call(wrapper.querySelectorAll('.swiper-slide'));
+        originals.forEach(function (slide) {
+            var copy = slide.cloneNode(true);
+            copy.setAttribute('data-flow-clone', '1');
+            copy.setAttribute('aria-hidden', 'true');
+            wrapper.appendChild(copy);
+        });
+        return originals.length;
+    }
+
+    function buildFlowDots(container, count) {
+        if (!container) return;
+        container.innerHTML = '';
+        for (var i = 0; i < count; i++) {
+            var dot = document.createElement('button');
+            dot.type = 'button';
+            dot.className = 'swiper-pagination-bullet';
+            dot.setAttribute('aria-label', 'Step ' + (i + 1));
+            (function (index) {
+                dot.addEventListener('click', function () {
+                    if (flowSwiper) flowSwiper.slideToLoop(index);
+                });
+            })(i);
+            container.appendChild(dot);
+        }
+    }
+
+    function paintFlowDots(container, active) {
+        if (!container) return;
+        Array.prototype.forEach.call(container.children, function (dot, index) {
+            dot.classList.toggle('swiper-pagination-bullet-active', index === active);
+        });
+    }
+
+    function makeCoverflowSwiper(el, prev, next) {
+        if (!window.Swiper || !el) return null;
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        return new window.Swiper(el, {
+            effect: 'coverflow',
+            grabCursor: true,
+            centeredSlides: true,
+            slidesPerView: 'auto',
+            loop: true,
+            speed: reduce ? 0 : 480,
+            watchSlidesProgress: true,
+            resistanceRatio: 0.65,
+            coverflowEffect: {
+                rotate: 0,
+                stretch: -48,
+                depth: reduce ? 0 : 140,
+                modifier: 1,
+                slideShadows: false
+            },
+            navigation: {
+                prevEl: prev,
+                nextEl: next
+            },
+            keyboard: { enabled: true },
+            a11y: { enabled: true }
+        });
+    }
+
+    function initHomeSwipers() {
+        destroyHomeSwipers();
+        var steps = addFlowClones();
+        var dots = root.querySelector('.flow-pagination');
+        buildFlowDots(dots, steps);
+        flowSwiper = makeCoverflowSwiper(
+            document.getElementById('flowSwiper'),
+            root.querySelector('.flow-prev'),
+            root.querySelector('.flow-next')
+        );
+        if (flowSwiper && steps) {
+            var sync = function () { paintFlowDots(dots, flowSwiper.realIndex % steps); };
+            flowSwiper.on('slideChange', sync);
+            sync();
+        }
     }
 
     function teardown() {
@@ -131,6 +274,8 @@
         document.body.removeAttribute('data-home-bar');
         stopMeet();
         stopParticles();
+        stopAiStatus();
+        destroyHomeSwipers();
         if (mm) {
             mm.revert();
             mm = null;
@@ -139,11 +284,15 @@
 
     function setup() {
         teardown();
-        if (!window.gsap || !window.ScrollTrigger) return;
-        gsap.registerPlugin(ScrollTrigger);
+        initHomeSwipers();
         startMeet();
+        startParticles();
+        startAiStatus();
         syncHomeBar();
         window.addEventListener('scroll', syncHomeBar, { passive: true });
+        if (!window.gsap || !window.ScrollTrigger) return;
+        gsap.registerPlugin(ScrollTrigger);
+        ScrollTrigger.config({ ignoreMobileResize: true });
 
         mm = gsap.matchMedia();
         mm.add({
@@ -165,64 +314,61 @@
     }
 
     function buildStory(mobile) {
-        var bridge = document.getElementById('bridgePath');
-        var bridgeLen = setDash(bridge, false) || 1;
-
-        var cards = gsap.utils.toArray('.lang-card');
-
-        gsap.set('.scene-intro', { autoAlpha: 1 });
-        gsap.set('.scene-sign, .scene-ai, .scene-lang, .scene-net, .scene-bridge', { autoAlpha: 0 });
+        gsap.set('.scene-intro', { autoAlpha: 1, scale: 1, clearProps: 'transform' });
+        gsap.set('.scene-ai', { autoAlpha: 0, scale: 1, clearProps: 'transform' });
         gsap.set('.ai-detected', { autoAlpha: 0, y: 18 });
-        gsap.set(cards, { autoAlpha: 0 });
-        gsap.set('.bridge-step', { autoAlpha: 0, y: 28 });
-        gsap.set('.bridge-langs span', { autoAlpha: 0, y: 12 });
 
         var tl = gsap.timeline({
             defaults: { ease: 'none' },
             scrollTrigger: {
                 trigger: '#homeCinema',
                 start: 'top top',
-                end: mobile ? '+=700%' : '+=900%',
-                pin: true,
-                scrub: 0.35,
-                anticipatePin: 0,
+                end: 'bottom bottom',
+                scrub: true,
                 invalidateOnRefresh: true
             }
         });
 
-        tl.to('.scene-intro', { autoAlpha: 0, duration: 1.5 }, 1)
-            .fromTo('.scene-sign', { autoAlpha: 0 }, { autoAlpha: 1, duration: 1.5 }, 1)
-            .to('.scene-sign', { autoAlpha: 0, duration: 1.4 }, 4.2)
-            .fromTo('.scene-ai', { autoAlpha: 0 }, { autoAlpha: 1, duration: 1.4 }, 4.05)
-            .to('#aiStatus', { autoAlpha: 0.4, duration: 0.6 }, 5.3)
-            .to('.ai-detected', { autoAlpha: 1, y: 0, duration: 0.7 }, 5.5)
-            .to('.scene-ai', { autoAlpha: 0, duration: 1.3 }, 6.6)
-            .fromTo('.scene-lang', { autoAlpha: 0 }, { autoAlpha: 1, duration: 1.3 }, 6.4)
-            .to(cards, {
-                autoAlpha: 1,
-                duration: 1,
-                stagger: 0.16
-            }, 6.55)
-            .to('.scene-lang', { autoAlpha: 0, duration: 1.2 }, 8.3)
-            .fromTo('.scene-net', { autoAlpha: 0 }, { autoAlpha: 1, duration: 1.2 }, 8.1)
-            .to('.scene-net', { autoAlpha: 0, duration: 1.2 }, 10.1)
-            .fromTo('.scene-bridge', { autoAlpha: 0 }, { autoAlpha: 1, duration: 1.3 }, 9.9)
-            .to('.bridge-step', { autoAlpha: 1, y: 0, duration: 0.55, stagger: 0.2 }, 10.2)
-            .to(bridge, { strokeDashoffset: 0, duration: 1.5 }, 10.5)
-            .to('.bridge-langs span', { autoAlpha: 1, y: 0, duration: 0.45, stagger: 0.12 }, 11.4)
-            .to({}, {
-                duration: 1.5,
-                onUpdate: function () {
-                    if (!bridge) return;
-                    var point = bridge.getPointAtLength(bridgeLen * this.progress());
-                    gsap.set('#bridgePulse', { attr: { cx: point.x, cy: point.y } });
-                }
-            }, 10.5);
+        gsap.set('.ai-hud', { autoAlpha: 0, scale: 0.96 });
+        gsap.set('.ai-scan-line', { autoAlpha: 0 });
+
+        tl.to('.scene-intro', { autoAlpha: 0, duration: 1 }, 0.35)
+            .fromTo('.scene-ai', { autoAlpha: 0 }, { autoAlpha: 1, duration: 1 }, 0.45)
+            .to('.ai-hud', { autoAlpha: 1, scale: 1, duration: 0.6 }, 0.9)
+            .to('.ai-scan-line', { autoAlpha: 1, duration: 0.35 }, 1)
+            .to('#aiStatus', { autoAlpha: 0.9, duration: 0.4 }, 1.15)
+            .to('.ai-detected', { autoAlpha: 1, y: 0, duration: 0.5 }, 1.35)
+            .to({}, { duration: 0.45 }, 1.85);
 
         return function () {
             gsap.set('.scene-intro', { clearProps: 'all' });
+            gsap.set('.ai-hud, .ai-scan-line', { clearProps: 'all' });
         };
     }
+
+    (function initFeatureGrid() {
+        var grid = document.getElementById('featGrid');
+        if (!grid) return;
+        var cards = Array.prototype.slice.call(grid.querySelectorAll('.feat-card'));
+        grid.addEventListener('pointermove', function (event) {
+            var card = event.target.closest ? event.target.closest('.feat-card') : null;
+            if (!card) return;
+            var box = card.getBoundingClientRect();
+            card.style.setProperty('--mx', (event.clientX - box.left) + 'px');
+            card.style.setProperty('--my', (event.clientY - box.top) + 'px');
+        });
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduce || !('IntersectionObserver' in window)) return;
+        grid.classList.add('is-ready');
+        var seen = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (!entry.isIntersecting) return;
+                entry.target.classList.add('is-in');
+                seen.unobserve(entry.target);
+            });
+        }, { threshold: 0.15 });
+        cards.forEach(function (card) { seen.observe(card); });
+    })();
 
     document.addEventListener('sb-page', function (event) {
         if (!event.detail) return;

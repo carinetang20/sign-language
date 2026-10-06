@@ -28,7 +28,7 @@ fun AboutScreen() {
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text("SignBridge", style = MaterialTheme.typography.headlineLarge)
+        Text("About 2Sign", style = MaterialTheme.typography.headlineLarge)
         Text(
             "Bridging Communication Through Signs.",
             style = MaterialTheme.typography.bodyLarge,
@@ -38,7 +38,7 @@ fun AboutScreen() {
         AppCard {
             Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    "SignBridge is an academic mobile application prototype exploring the use of AI-powered translation technology to support communication involving Malaysian Sign Language.",
+                    "2Sign is an academic mobile application prototype exploring the use of AI-powered translation technology to support communication involving Malaysian Sign Language.",
                     style = MaterialTheme.typography.bodyLarge
                 )
                 Spacer(Modifier.height(4.dp))
@@ -48,11 +48,11 @@ fun AboutScreen() {
                     "Kotlin, Jetpack Compose, Material 3, MVVM, CameraX, Retrofit, OkHttp, Room, DataStore, Text-to-Speech"
                 )
                 AboutLine(
-                    "API provider",
+                    "Translation service",
                     if (ApiConfig.useMockTranslation) {
-                        "Not connected yet (development mock mode)."
+                        "Not connected (development mock mode)."
                     } else if (ApiConfig.isConfigured()) {
-                        "Configured via local.properties (provider name TBD)."
+                        "2Sign server, configured via local.properties."
                     } else {
                         "Not configured."
                     }
@@ -66,7 +66,7 @@ fun AboutScreen() {
                 Text("Academic project disclaimer", style = MaterialTheme.typography.titleLarge)
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "SignBridge is an academic prototype. Recognition and translation results depend on the capabilities and limitations of the external translation service. The application does not replace professional sign language interpreters.",
+                    "2Sign is an academic prototype. Recognition and translation results depend on the capabilities and limitations of the external translation service. The application does not replace professional sign language interpreters.",
                     style = MaterialTheme.typography.bodyLarge
                 )
             }

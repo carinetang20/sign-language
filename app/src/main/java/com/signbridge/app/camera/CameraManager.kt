@@ -2,11 +2,16 @@ package com.signbridge.app.camera
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Matrix
+import android.graphics.Paint
+import android.graphics.Rect
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
 import androidx.camera.core.ImageProxy
 import androidx.core.content.ContextCompat
+import com.signbridge.app.data.live.FramePlan
 import java.io.ByteArrayOutputStream
 import java.util.concurrent.Executor
 import kotlin.coroutines.resume
@@ -14,7 +19,8 @@ import kotlin.coroutines.resumeWithException
 import kotlin.coroutines.suspendCoroutine
 
 /**
- * Captures a single JPEG frame on demand (not continuous streaming to the API).
+ * Captures a single JPEG on demand for photo translation, and encodes analysis
+ * frames for live translation.
  */
 class CameraManager {
 
@@ -44,6 +50,30 @@ class CameraManager {
                 }
             }
         )
+    }
+
+    /**
+     * Encodes a live-analysis frame for the server's sign matcher: upright,
+     * not mirrored (like the web client's frames), and placed on a 4:3-or-wider
+     * canvas. See [FramePlan] for why portrait frames are padded.
+     */
+    fun analysisFrameToJpeg(image: ImageProxy, targetWidth: Int = 640, quality: Int = 80): ByteArray {
+        val upright = image.toBitmap().rotate(image.imageInfo.rotationDegrees.toFloat())
+        val plan = FramePlan.create(upright.width, upright.height, targetWidth)
+        val canvasBitmap = Bitmap.createBitmap(plan.canvasWidth, plan.canvasHeight, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(canvasBitmap)
+        canvas.drawColor(Color.BLACK)
+        canvas.drawBitmap(
+            upright,
+            null,
+            Rect(plan.left, plan.top, plan.left + plan.drawWidth, plan.top + plan.drawHeight),
+            Paint(Paint.FILTER_BITMAP_FLAG)
+        )
+        val stream = ByteArrayOutputStream()
+        canvasBitmap.compress(Bitmap.CompressFormat.JPEG, quality, stream)
+        canvasBitmap.recycle()
+        upright.recycle()
+        return stream.toByteArray()
     }
 
     private fun imageProxyToJpeg(image: ImageProxy, maxDimension: Int, quality: Int): ByteArray {

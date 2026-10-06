@@ -41,7 +41,7 @@ fun LearnScreen(
             Text("Learn BIM", style = MaterialTheme.typography.headlineMedium)
             Spacer(Modifier.height(8.dp))
             Text(
-                text = "Browse placeholder signs for learning UI. Visuals are placeholders — not verified BIM instructional images. Final support depends on the translation API provider.",
+                text = "Browse the BIM signs in the 2Sign vocabulary. Images are placeholders, not verified BIM instructional images, and wording has not been reviewed by a BIM interpreter.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.75f)
             )
@@ -56,7 +56,7 @@ fun LearnScreen(
                     .clip(RoundedCornerShape(4.dp))
             )
         }
-        items(SignCatalog.placeholderSigns, key = { it.id }) { sign ->
+        items(SignCatalog.signs, key = { it.id }) { sign ->
             SignLearnCard(sign)
         }
     }
@@ -75,12 +75,12 @@ fun SupportedSignsScreen() {
             Text("Supported Signs", style = MaterialTheme.typography.headlineMedium)
             Spacer(Modifier.height(8.dp))
             Text(
-                text = "Placeholder catalog only. Do not treat this as the definitive API-supported set.",
+                text = "Signs with reference clips in the 2Sign vocabulary. Recognition accuracy varies by signer, so not every sign is recognised reliably.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.75f)
             )
         }
-        items(SignCatalog.placeholderSigns, key = { it.id }) { sign ->
+        items(SignCatalog.signs, key = { it.id }) { sign ->
             AppCard {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(sign.name, style = MaterialTheme.typography.titleLarge)

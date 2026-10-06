@@ -1,20 +1,23 @@
 package com.signbridge.app.data.remote
 
 /**
- * Placeholder request / response DTOs for Retrofit.
- *
- * TODO: Replace fields according to provider documentation.
- * Do not invent provider-specific field names as production contracts.
+ * Response of the 2Sign server's `POST /api/recognize` (see routes/recognition.py).
+ * Failures that are not HTTP errors (no sign found, low confidence) come back as
+ * `success = false` with a user-facing [message] and a machine-readable [code].
  */
-data class TranslationRequest(
-    // TODO: Replace request body according to provider documentation.
-    val placeholderNote: String = "TODO: Replace request body according to provider documentation."
+data class TranslationResponse(
+    val success: Boolean? = null,
+    val prediction: String? = null,
+    val label: String? = null,
+    val translatedText: String? = null,
+    val confidence: Float? = null,
+    val knownVocabulary: Boolean? = null,
+    val demo: Boolean? = null,
+    val message: String? = null,
+    val code: String? = null
 )
 
-data class TranslationResponse(
-    // TODO: Replace response model according to provider documentation.
-    val placeholderNote: String? = null,
-    val detectedSign: String? = null,
-    val translatedText: String? = null,
-    val confidence: Float? = null
+/** Response of `GET /api/health`. */
+data class HealthResponse(
+    val ok: Boolean? = null
 )

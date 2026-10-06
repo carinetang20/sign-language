@@ -35,7 +35,7 @@ fun SplashScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
-            .semantics { contentDescription = "SignBridge splash screen" },
+            .semantics { contentDescription = "2Sign splash screen" },
         contentAlignment = Alignment.Center
     ) {
         Column(
@@ -45,9 +45,9 @@ fun SplashScreen(
         ) {
             Text(
                 text = buildAnnotatedString {
-                    append("Sign")
+                    append("2")
                     withStyle(SpanStyle(color = SignBridgeGreen, fontWeight = FontWeight.Bold)) {
-                        append("Bridge")
+                        append("Sign")
                     }
                 },
                 style = MaterialTheme.typography.displayLarge,

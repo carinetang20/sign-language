@@ -1,0 +1,518 @@
+{
+  "pending": false,
+  "protocol": "same-signer frame hold-out (last image per class)",
+  "generatedAt": "2026-10-04T08:01:28.804210+00:00",
+  "model": "sign-language-myks6",
+  "version": "1",
+  "task": "classify",
+  "classes": 79,
+  "samples": 79,
+  "correct": 70,
+  "errors": 0,
+  "accuracy": 0.8861,
+  "precision": 0.8797,
+  "recall": 0.8861,
+  "f1": 0.8819,
+  "avgLatencyMs": 840.0,
+  "confused": [
+    {
+      "true": "tolak",
+      "predicted": "selamat_hari_raya",
+      "count": 1
+    }
+  ],
+  "perClass": [
+    {
+      "id": "agong",
+      "accuracy": 0.0,
+      "correct": 0,
+      "total": 1
+    },
+    {
+      "id": "aku",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "al_quran",
+      "accuracy": 0.0,
+      "correct": 0,
+      "total": 1
+    },
+    {
+      "id": "angkat_berat",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "api",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "atlet",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "awak",
+      "accuracy": 0.0,
+      "correct": 0,
+      "total": 1
+    },
+    {
+      "id": "ayah",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "badminton",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "banjir",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "bawang",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "brunei",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "buku",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "datuk",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "dewan",
+      "accuracy": 0.0,
+      "correct": 0,
+      "total": 1
+    },
+    {
+      "id": "dia",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "gimnastik",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "haji",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "hari_raya",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "home",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "hospital",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "ibu",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "johor",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "kami",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "kapal_terbang",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "karam",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "kedah",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "kelantan",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "keluarga",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "kerajaan",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "kereta",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "kita",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "klang",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "kuala_lumpur",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "labuan",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "lidah",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "lihat",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "madinah",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "mahkamah",
+      "accuracy": 0.0,
+      "correct": 0,
+      "total": 1
+    },
+    {
+      "id": "malaysia",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "mata",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "melaka",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "memanah",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "meninggal_dunia",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "merdeka",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "mereka",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "mesyuarat",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "muzium",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "negeri_sembilan",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "olimpik",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "pagi",
+      "accuracy": 0.0,
+      "correct": 0,
+      "total": 1
+    },
+    {
+      "id": "pahang",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "pendidikan",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "perak",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "peratus",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "perlis",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "pulau_pinang",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "raja",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "rakyat",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "rindu",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "sabah",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "sains",
+      "accuracy": 0.0,
+      "correct": 0,
+      "total": 1
+    },
+    {
+      "id": "sarawak",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "school",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "selamat_hari_raya",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "selangor",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "sepak_takraw",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "shah_alam",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "suntik_perubatan",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "tahun",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "tanam",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "tarik",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "telefon",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "telinga",
+      "accuracy": 0.0,
+      "correct": 0,
+      "total": 1
+    },
+    {
+      "id": "terengganu",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "thank_you",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "tolak",
+      "accuracy": 0.0,
+      "correct": 0,
+      "total": 1
+    },
+    {
+      "id": "umrah",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    {
+      "id": "water",
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    }
+  ],
+  "dataset": {
+    "source": "dataset/roboflow_upload/classify",
+    "totalFrames": 268,
+    "trainHint": "Roboflow v1 train/valid/test split from uploaded frames",
+    "notes": "Held-out frames come from the same filmed sources used to build the dataset. Signer-independent testing is future work."
+  },
+  "pipeline": [
+    "Filmed BIM clips in web/videos",
+    "Frame extraction + class folders",
+    "Roboflow classification train (DINOv3 Small)",
+    "Hosted infer API \u2192 2Sign live interpreter"
+  ],
+  "limitations": [
+    "Vocabulary is a starter BIM set, not the full language",
+    "Hold-out uses same-signer frames, not unseen signers",
+    "Continuous multi-sign grammar is not modelled",
+    "Not a certified interpreting service"
+  ]
+}

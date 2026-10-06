@@ -38,6 +38,8 @@ import com.signbridge.app.data.local.HistoryRepository
 import com.signbridge.app.data.model.HistoryItem
 import com.signbridge.app.ui.screens.about.AboutScreen
 import com.signbridge.app.ui.screens.camera.CameraScreen
+import com.signbridge.app.data.remote.ApiConfig
+import com.signbridge.app.ui.screens.camera.LiveTranslateViewModel
 import com.signbridge.app.ui.screens.camera.TranslateViewModel
 import com.signbridge.app.ui.screens.history.HistoryDetailScreen
 import com.signbridge.app.ui.screens.history.HistoryScreen
@@ -200,8 +202,18 @@ private fun MainScaffold(onReplayOnboarding: () -> Unit) {
                         container.textToSpeechManager
                     )
                 )
+                val liveVm: LiveTranslateViewModel = viewModel(
+                    factory = LiveTranslateViewModel.Factory(
+                        container.liveMatchClient,
+                        container.historyRepository,
+                        container.settingsRepository,
+                        container.textToSpeechManager,
+                        ApiConfig::liveUnavailableReason
+                    )
+                )
                 CameraScreen(
                     viewModel = translateVm,
+                    liveViewModel = liveVm,
                     onOpenHistory = { navController.navigate(Routes.HISTORY) }
                 )
             }

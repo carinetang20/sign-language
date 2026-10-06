@@ -3,10 +3,16 @@
 import json
 import re
 import socket
+import ssl
 import base64
 import urllib.error
 import urllib.parse
 import urllib.request
+
+try:
+    import certifi
+except ImportError:  # pragma: no cover
+    certifi = None
 
 from config.roboflow import BIM_SIGNS
 
@@ -19,7 +25,7 @@ USER_MESSAGES = {
     "timeout": "The recognition service took too long to respond. Please try again.",
     "unavailable": "Unable to connect to the recognition service.",
     "no_sign": "No sign detected. Please position your hand clearly in front of the camera.",
-    "low_confidence": "Recognition confidence is low. Try again with better lighting.",
+    "low_confidence": "Can't detect sign language.",
     "server": "The recognition service had a problem. Please try again.",
 }
 
@@ -49,11 +55,75 @@ def looks_like_image(data):
 def normalize_class(name):
     text = str(name or "").strip().lower().replace("-", "_").replace(" ", "_")
     aliases = {
-        "thankyou": "thank_you",
+        "air": "water",
+        "aku": "i",
+        "al_quran": "quran",
+        "angkat_berat": "weightlifting",
+        "api": "fire",
+        "atlet": "athlete",
+        "awak": "you",
+        "ayah": "father",
+        "banjir": "flood",
+        "bawang": "onion",
+        "buku": "book",
+        "bye": "goodbye",
+        "dewan": "hall",
+        "gimnastik": "gymnastics",
+        "good_bye": "goodbye",
+        "good_morning": "morning",
+        "helo": "hello",
+        "hi": "hello",
+        "ibu": "mother",
+        "kapal_terbang": "plane",
+        "karam": "shipwreck",
+        "keluarga": "family",
+        "kerajaan": "government",
+        "kereta": "car",
+        "lidah": "tongue",
+        "lihat": "look",
+        "maaf": "sorry",
+        "madinah": "medina",
+        "mahkamah": "court",
+        "makan": "food",
+        "makanan": "food",
+        "mata": "eye",
+        "me": "i",
+        "memanah": "archery",
+        "meninggal_dunia": "passed_away",
+        "mereka": "they",
+        "mesyuarat": "meeting",
+        "muzium": "museum",
+        "olimpik": "olympics",
+        "pagi": "morning",
+        "pendidikan": "education",
+        "peratus": "percent",
+        "pulau_pinang": "penang",
+        "raja": "king",
+        "rakyat": "people",
+        "rindu": "miss",
+        "rumah": "home",
+        "sains": "science",
+        "saya": "i",
+        "sekolah": "school",
+        "selamat_pagi": "morning",
+        "suntik": "injection",
+        "suntik_perubatan": "injection",
+        "tahun": "year",
+        "tanam": "plant",
+        "tandas": "bathroom",
+        "tarik": "pull",
+        "telefon": "phone",
+        "telephone": "phone",
+        "telinga": "ear",
+        "terima_kasih": "thank_you",
         "thanks": "thank_you",
-        "thank_you": "thank_you",
+        "thankyou": "thank_you",
+        "toilet": "bathroom",
+        "tolak": "push",
+        "tolong": "help",
     }
     return aliases.get(text, text)
+
 
 
 def label_for(class_name):
@@ -113,11 +183,22 @@ def _sanitize(text):
     return re.sub(r"(api_key=)[^&\s]+", r"\1***", str(text or ""))
 
 
+def _ssl_context():
+    if certifi is not None:
+        return ssl.create_default_context(cafile=certifi.where())
+    return ssl.create_default_context()
+
+
 def infer_image(image_bytes, settings):
-    model = urllib.parse.quote(settings["model"], safe="")
+    # Keep "/" so workspace/project model paths stay valid in the URL.
+    model = urllib.parse.quote(settings["model"], safe="/")
     version = urllib.parse.quote(str(settings["version"]), safe="")
     host = "classify.roboflow.com" if settings["task"] == "classify" else "detect.roboflow.com"
-    query = urllib.parse.urlencode({"api_key": settings["api_key"]})
+    # Hosted classify hides low scores by default (empty top/predictions on webcam).
+    query = urllib.parse.urlencode({
+        "api_key": settings["api_key"],
+        "confidence": 0.01,
+    })
     url = "https://{host}/{model}/{version}?{query}".format(
         host=host, model=model, version=version, query=query
     )
@@ -128,7 +209,9 @@ def infer_image(image_bytes, settings):
     )
     request.add_header("Content-Type", "application/x-www-form-urlencoded")
     try:
-        with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+        with urllib.request.urlopen(
+            request, timeout=TIMEOUT_SECONDS, context=_ssl_context()
+        ) as response:
             raw = response.read()
     except urllib.error.HTTPError as err:
         status = getattr(err, "code", 0)

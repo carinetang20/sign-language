@@ -5,17 +5,18 @@ import com.signbridge.app.BuildConfig
 /**
  * Central API configuration.
  * Values come from BuildConfig / local.properties — never from UI or Logcat.
+ *
+ * The base URL is the address of the 2Sign server (server.py), for example
+ * `http://10.0.2.2:8080/` from the Android emulator.
  */
 object ApiConfig {
-    /**
-     * TODO: Replace with actual API endpoint from provider documentation.
-     * Do not invent a working URL.
-     */
+    /** Marker used when no server address has been configured. */
     const val TODO_API_BASE_URL = "TODO_API_BASE_URL"
 
     val baseUrl: String
         get() = BuildConfig.TRANSLATION_API_BASE_URL.ifBlank { TODO_API_BASE_URL }
 
+    /** Optional. The 2Sign server does not require a key; sent only when set. */
     val apiKey: String
         get() = BuildConfig.TRANSLATION_API_KEY
 
@@ -31,13 +32,20 @@ object ApiConfig {
     val useMockTranslation: Boolean
         get() = BuildConfig.USE_MOCK_TRANSLATION
 
-    /** True when a non-placeholder base URL and non-blank API key are present. */
-    fun isConfigured(): Boolean {
-        val urlReady = baseUrl.isNotBlank() &&
-            baseUrl != TODO_API_BASE_URL &&
-            !baseUrl.startsWith("TODO_", ignoreCase = true)
-        val keyReady = apiKey.isNotBlank()
-        return urlReady && keyReady
+    /** True once a real server address has been set. */
+    fun isConfigured(): Boolean = isRealUrl(baseUrl)
+
+    internal fun isRealUrl(url: String): Boolean =
+        url.isNotBlank() &&
+            url != TODO_API_BASE_URL &&
+            !url.startsWith("TODO_", ignoreCase = true)
+
+    /** Why live translation cannot start, or null when it can. */
+    fun liveUnavailableReason(): String? = when {
+        useMockTranslation || !isConfigured() ->
+            "Live translation needs the 2Sign server. Set TRANSLATION_API_BASE_URL and " +
+                "USE_MOCK_TRANSLATION=false in local.properties, then rebuild."
+        else -> null
     }
 
     /**
@@ -45,7 +53,7 @@ object ApiConfig {
      */
     fun connectionStatusLabel(): String = when {
         useMockTranslation -> "Translation Service: Development Mock"
-        isConfigured() -> "Translation Service: Connected"
+        isConfigured() -> "Translation Service: Server configured"
         else -> "Translation Service: Not Configured"
     }
 }

@@ -4,28 +4,31 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<title>SignBridge · Live Translate</title>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700&family=Orbitron:wght@600;700;800&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="signbridge.css?v=29">
-<link rel="stylesheet" href="home.css?v=30">
+<title>2Sign · Live Translate</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Figtree:wght@500;600;700&family=Orbitron:wght@600;700;800&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="2sign.css?v=97">
+    <link rel="stylesheet" href="home.css?v=107">
+    <link rel="stylesheet" href="product.css?v=61">
+    <link rel="stylesheet" href="vendor/swiper-bundle.min.css">
 </head>
 <body class="sb-app" data-mode="translate" data-page="home">
 <div class="sb-aurora" aria-hidden="true"></div>
 <div class="app-field" aria-hidden="true"></div>
 
 <header class="sb-top">
-    <button type="button" class="sb-brand" data-page="home">Sign<span>Bridge</span></button>
-    <nav class="sb-nav" aria-label="Pages">
+    <button type="button" class="sb-brand" data-page="home">2<span>Sign</span></button>
+    <button type="button" class="sb-nav-toggle" id="navToggle" aria-expanded="false" aria-controls="siteNav">Menu</button>
+    <nav class="sb-nav" id="siteNav" aria-label="Pages">
         <button type="button" class="sb-nav-link is-active" data-page="home">Home</button>
         <button type="button" class="sb-nav-link" data-page="translate">Translate</button>
         <button type="button" class="sb-nav-link" data-page="learn">Learn</button>
-        <button type="button" class="sb-nav-link" data-page="practice">Practice</button>
         <button type="button" class="sb-nav-link" data-page="about">About</button>
+        <button type="button" class="sb-nav-link" data-page="settings">Settings</button>
     </nav>
 </header>
 
 <section class="sb-page home" id="pageHome" data-page-view="home">
-    <p class="home-sr">This homepage is a visual story, not live recognition. It follows a hand, a demonstration of recognition, then the same word in many languages. Real camera translation is on the Translate page.</p>
+    <p class="home-sr">This homepage opens with 2Sign, then a short illustrated recognition demo. Real camera translation is on the Translate page.</p>
     <a class="home-skip" href="#homeProduct">Skip to the product</a>
 
     <div class="home-cinema" id="homeCinema">
@@ -36,8 +39,8 @@
 
             <div class="home-layer scene-intro">
                 <div class="meet-scene" id="meetScene" aria-hidden="true">
-                    <img class="meet-hand meet-hand-left" src="images/hand-left.png?v=4" alt="" width="2528" height="940" decoding="async" fetchpriority="high">
-                    <img class="meet-hand meet-hand-right" src="images/hand-right.png?v=4" alt="" width="2548" height="1418" decoding="async" fetchpriority="high">
+                    <img class="meet-hand meet-hand-left" src="images/hand-left.webp?v=5" alt="" width="1600" height="595" decoding="async" fetchpriority="high">
+                    <img class="meet-hand meet-hand-right" src="images/hand-right.webp?v=5" alt="" width="1600" height="890" decoding="async" fetchpriority="high">
                     <div class="meet-shade"></div>
                     <div class="meet-frame"></div>
                     <svg class="meet-hud" viewBox="0 0 1000 1000" aria-hidden="true">
@@ -53,190 +56,134 @@
                     <div class="meet-scan"></div>
                 </div>
                 <div class="home-hero-title">
-                    <h1>Sign<span>Bridge</span></h1>
-                    <p>A bridge from sign into many languages.</p>
+                    <p class="home-kicker">2Sign</p>
+                    <h1>Connecting Sign, Speech and Text.</h1>
+                    <p>2Sign helps bridge communication between sign-language users and hearing users through real-time recognition, translation and speech.</p>
+                    <div class="home-hero-actions">
+                        <button type="button" class="home-cta-btn" data-page="learn">Start Learning BIM</button>
+                        <button type="button" class="home-cta-btn home-cta-soft" data-page="translate">Try Translation</button>
+                    </div>
                 </div>
                 <div class="home-intro-copy">
                     <p class="home-scrollcue">Scroll to explore <span aria-hidden="true">↓</span></p>
                 </div>
             </div>
 
-            <div class="home-layer scene-sign">
-                <div class="photo-live photo-live-hand">
-                    <img class="scene-photo" src="images/sign-hand.png?v=3" alt="A glass robotic hand with a scan line. Placeholder, not a specific BIM sign.">
-                    <span class="motes" aria-hidden="true"></span>
-                    <span class="photo-sheen" aria-hidden="true"></span>
-                </div>
-                <div class="scene-scrim" aria-hidden="true"></div>
-                <div class="meet-frame" aria-hidden="true"></div>
-                <span class="scan-line" aria-hidden="true"></span>
-                <div class="scene-caption">
-                    <p class="scan-label">Scanning</p>
-                    <p class="frame-note">Placeholder photograph. Not a specific BIM sign.</p>
-                </div>
-            </div>
-
             <div class="home-layer scene-ai">
                 <div class="photo-live photo-live-scan">
-                    <img class="scene-photo" src="images/sign-scan.png?v=3" alt="A glass hand traced with light, shown as a demonstration of recognition.">
-                    <span class="motes motes-bright" aria-hidden="true"></span>
+                    <div class="photo-drift">
+                        <picture>
+                            <source type="image/webp" sizes="100vw" srcset="images/sign-scan-hd.webp?v=3 1920w, images/sign-scan-2560.webp?v=3 2560w, images/sign-scan-4k.webp?v=3 3840w">
+                            <img class="scene-photo" src="images/sign-scan-hd.jpg?v=3" width="3840" height="2160" alt="A glass hand traced with light, shown as a demonstration of recognition." decoding="async" fetchpriority="high">
+                        </picture>
+                    </div>
                     <span class="photo-sheen" aria-hidden="true"></span>
+                    <span class="ai-scan-line" aria-hidden="true"></span>
+                    <span class="ai-pulse" aria-hidden="true"></span>
+                    <svg class="ai-hud" viewBox="0 0 1000 1000" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="aiHudGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#ccfbf1"/>
+                                <stop offset="50%" stop-color="#5eead4"/>
+                                <stop offset="100%" stop-color="#fbbf24"/>
+                            </linearGradient>
+                        </defs>
+                        <g class="ai-reticle" fill="none" stroke="url(#aiHudGrad)" stroke-width="1.35">
+                            <circle cx="500" cy="500" r="248"/>
+                            <circle cx="500" cy="500" r="292" stroke-dasharray="2 10"/>
+                            <circle cx="500" cy="500" r="336" stroke-dasharray="18 10 4 10" opacity="0.7"/>
+                            <path d="M500 388v26M500 586v26M388 500h26M586 500h26"/>
+                        </g>
+                        <g class="ai-reticle-back" fill="none" stroke="rgba(94, 234, 212, 0.42)" stroke-width="1">
+                            <circle cx="500" cy="500" r="378" stroke-dasharray="78 24"/>
+                        </g>
+                        <g class="ai-nodes" fill="#ecfeff">
+                            <circle class="ai-node" cx="360" cy="390" r="3.5"/>
+                            <circle class="ai-node" cx="620" cy="360" r="2.8"/>
+                            <circle class="ai-node" cx="680" cy="520" r="3.2"/>
+                            <circle class="ai-node" cx="420" cy="640" r="2.6"/>
+                            <circle class="ai-node" cx="540" cy="300" r="2.4"/>
+                        </g>
+                    </svg>
                 </div>
                 <div class="scene-scrim scene-scrim-dark" aria-hidden="true"></div>
-                <div class="meet-frame" aria-hidden="true"></div>
+                <div class="meet-frame ai-frame" aria-hidden="true"></div>
                 <div class="ai-copy">
                     <p class="home-kicker">Visual demonstration</p>
                     <h2>AI recognition</h2>
-                    <p class="ai-status" id="aiStatus">Analyzing sign…</p>
-                    <p class="ai-detected" id="aiDetected"><span>Sign detected</span><strong>Hello</strong></p>
-                    <p class="ai-footnote">This sequence is illustrated. It is not reading a sign from the camera.</p>
-                </div>
-            </div>
-
-            <div class="home-layer scene-lang">
-                <div class="lang-head">
-                    <p class="home-kicker">Translation</p>
-                    <h2>Hello</h2>
-                </div>
-                <div class="lang-stage">
-                    <article class="lang-card parallax" data-depth="6">
-                        <h3>Bahasa Melayu</h3>
-                        <p class="lang-word">Helo</p>
-                    </article>
-                    <article class="lang-card parallax" data-depth="8">
-                        <h3>English</h3>
-                        <p class="lang-word">Hello</p>
-                    </article>
-                    <article class="lang-card parallax" data-depth="7">
-                        <h3>中文</h3>
-                        <p class="lang-word">你好</p>
-                    </article>
-                    <article class="lang-card parallax" data-depth="5">
-                        <h3>தமிழ்</h3>
-                        <p class="lang-word">வணக்கம்</p>
-                    </article>
-                    <article class="lang-card parallax" data-depth="6">
-                        <h3>Español</h3>
-                        <p class="lang-word">Hola</p>
-                    </article>
-                    <article class="lang-card parallax" data-depth="9">
-                        <h3>Français</h3>
-                        <p class="lang-word">Bonjour</p>
-                    </article>
-                    <article class="lang-card parallax" data-depth="7">
-                        <h3>日本語</h3>
-                        <p class="lang-word">こんにちは</p>
-                    </article>
-                    <article class="lang-card parallax" data-depth="5">
-                        <h3>العربية</h3>
-                        <p class="lang-word">مرحبا</p>
-                    </article>
-                </div>
-            </div>
-
-            <div class="home-layer scene-net">
-                <div class="net-copy">
-                    <p class="home-kicker">Multilingual</p>
-                    <h2>One sign, many languages</h2>
-                    <p class="net-more">English, Malay, Chinese, Tamil, Arabic, Spanish, French, Japanese, and more.</p>
-                </div>
-                <svg class="net-svg" viewBox="0 0 640 440" role="img" aria-label="SignBridge connected to many spoken languages">
-                    <path class="net-path" d="M320 214 L320 78"></path>
-                    <path class="net-path" d="M320 214 L108 214"></path>
-                    <path class="net-path" d="M320 214 L532 214"></path>
-                    <path class="net-path" d="M320 214 L320 360"></path>
-                    <circle class="net-pulse" r="5" cx="320" cy="214"></circle>
-                    <g class="net-node net-core">
-                        <circle cx="320" cy="214" r="36"></circle>
-                        <text x="320" y="210">Sign</text>
-                        <text x="320" y="226">Bridge</text>
-                    </g>
-                    <g class="net-node">
-                        <circle cx="320" cy="56" r="28"></circle>
-                        <text x="320" y="60">日本語</text>
-                    </g>
-                    <g class="net-node">
-                        <circle cx="84" cy="214" r="28"></circle>
-                        <text x="84" y="218">ES</text>
-                    </g>
-                    <g class="net-node">
-                        <circle cx="556" cy="214" r="28"></circle>
-                        <text x="556" y="218">AR</text>
-                    </g>
-                    <g class="net-node">
-                        <circle cx="320" cy="384" r="28"></circle>
-                        <text x="320" y="388">தமிழ்</text>
-                    </g>
-                </svg>
-            </div>
-
-            <div class="home-layer scene-bridge">
-                <div class="photo-live photo-live-bridge">
-                    <img class="scene-photo" src="images/sign-bridge.png?v=3" alt="A luminous glass bridge in the dark.">
-                    <span class="bridge-light" aria-hidden="true"></span>
-                    <span class="motes" aria-hidden="true"></span>
-                    <span class="photo-sheen" aria-hidden="true"></span>
-                </div>
-                <div class="scene-scrim" aria-hidden="true"></div>
-                <div class="meet-frame" aria-hidden="true"></div>
-                <div class="bridge-copy">
-                    <p class="bridge-step">Sign</p>
-                    <p class="bridge-step">Bridge</p>
-                    <p class="bridge-step">Connect</p>
-                </div>
-                <div class="bridge-board">
-                    <p class="bridge-end left">Malaysian Sign Language</p>
-                    <svg class="bridge-svg" viewBox="0 0 760 220" aria-hidden="true">
-                        <path id="bridgePath" d="M70 110 C 220 110, 280 40, 380 110 S 560 180, 690 110"></path>
-                        <circle id="bridgePulse" r="6" cx="70" cy="110"></circle>
-                    </svg>
-                    <div class="bridge-langs" aria-hidden="true">
-                        <span>EN</span>
-                        <span>BM</span>
-                        <span>中文</span>
-                        <span>TA</span>
-                        <span>ES</span>
-                        <span>JA</span>
-                    </div>
+                    <p class="ai-status" id="aiStatus">Analyzing sign<span class="ai-dots" aria-hidden="true"></span></p>
+                    <p class="ai-detected" id="aiDetected"><span>Sign detected</span></p>
                 </div>
             </div>
         </div>
     </div>
 
-    <section class="home-block home-product" id="homeProduct" aria-labelledby="productTitle">
-        <div class="home-block-inner product-layout">
-            <div>
-                <p class="home-kicker">Product</p>
-                <h2 id="productTitle">See SignBridge in action.</h2>
-                <p class="home-lead">The Translate page is where the camera actually runs. This panel shows the shape of that screen: a gesture in frame, a detected word, and that word in the language you choose.</p>
-            </div>
-            <div class="product-ui" aria-label="Demonstration of the translation screen">
-                <div class="product-cam">
-                    <div class="product-cam-top">
-                        <span class="product-dot" aria-hidden="true"></span>
-                        <span>Camera</span>
+    <section class="home-block home-flow" id="homeProduct" aria-labelledby="flowTitle">
+        <div class="home-block-inner">
+            <p class="home-kicker">How 2Sign works</p>
+            <h2 id="flowTitle">Learn BIM first. Translate when you need it.</h2>
+            <div class="home-swiper flow-swiper swiper" id="flowSwiper" aria-label="How 2Sign works">
+                <div class="swiper-wrapper">
+                    <div class="swiper-slide">
+                        <article class="flow-card">
+                            <figure class="flow-media"><img src="images/home/home-watch.jpg?v=1" alt="" width="640" height="400" loading="lazy" decoding="async"></figure>
+                            <span>01</span><h3>Watch</h3><p>Open a category and watch a real filmed BIM sign.</p>
+                        </article>
                     </div>
-                    <svg class="product-hand" viewBox="0 0 200 240" aria-hidden="true">
-                        <g fill="currentColor">
-                            <rect x="72" y="170" width="56" height="58" rx="24"></rect>
-                            <rect x="54" y="96" width="92" height="96" rx="38"></rect>
-                            <rect x="60" y="34" width="20" height="80" rx="10"></rect>
-                            <rect x="86" y="16" width="20" height="96" rx="10"></rect>
-                            <rect x="112" y="26" width="20" height="86" rx="10"></rect>
-                            <rect x="136" y="46" width="18" height="68" rx="9"></rect>
-                            <rect x="34" y="108" width="36" height="20" rx="10" transform="rotate(-32 52 118)"></rect>
-                        </g>
-                    </svg>
-                    <span class="product-scan" aria-hidden="true"></span>
-                    <p>Scanning BIM gesture…</p>
+                    <div class="swiper-slide">
+                        <article class="flow-card">
+                            <figure class="flow-media"><img src="images/home/home-check.jpg?v=1" alt="" width="640" height="400" loading="lazy" decoding="async"></figure>
+                            <span>02</span><h3>Check</h3><p>Hide the label, guess the meaning, then reveal the answer.</p>
+                        </article>
+                    </div>
+                    <div class="swiper-slide">
+                        <article class="flow-card">
+                            <figure class="flow-media"><img src="images/home/home-practise.jpg?v=1" alt="" width="640" height="400" loading="lazy" decoding="async"></figure>
+                            <span>03</span><h3>Practise</h3><p>Copy the movement with the camera when you want feedback.</p>
+                        </article>
+                    </div>
+                    <div class="swiper-slide">
+                        <article class="flow-card">
+                            <figure class="flow-media"><img src="images/home/home-translate.jpg?v=1" alt="" width="640" height="400" loading="lazy" decoding="async"></figure>
+                            <span>04</span><h3>Translate</h3><p>Use Translate for supported live recognition when you are ready.</p>
+                        </article>
+                    </div>
                 </div>
-                <div class="product-readout">
-                    <p class="home-kicker">Detected sign</p>
-                    <p class="product-word">Hello</p>
-                    <label class="product-lang" for="productLang">Output language</label>
-                    <select id="productLang" aria-controls="demoLine"></select>
-                    <p class="product-line" id="demoLine" role="status">Hello</p>
+                <div class="home-swiper-controls">
+                    <button type="button" class="home-swiper-btn flow-prev" aria-label="Previous step"></button>
+                    <div class="swiper-pagination flow-pagination"></div>
+                    <button type="button" class="home-swiper-btn home-swiper-next flow-next" aria-label="Next step"></button>
                 </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="home-block home-modes" aria-labelledby="modeTitle">
+        <div class="home-block-inner">
+            <p class="home-kicker">2Sign</p>
+            <h2 id="modeTitle">Breaking communication barriers with BIM.</h2>
+            <p class="home-lead">AI-assisted recognition of supported Bahasa Isyarat Malaysia signs. This is a controlled vocabulary and a prototype.</p>
+            <div class="mode-float" aria-label="2Sign modes">
+                <article class="mode-card">
+                            <span class="mode-media"><img src="images/home/home-learn.jpg?v=1" alt="" width="640" height="360" loading="lazy" decoding="async"></span>
+                            <strong>Learn BIM</strong><span>Watch filmed signs, check yourself, then practise.</span>
+                        </article>
+                <article class="mode-card">
+                            <span class="mode-media"><img src="images/home/home-practice.jpg?v=1" alt="" width="640" height="360" loading="lazy" decoding="async"></span>
+                            <strong>Practice</strong><span>Copy a filmed sign and see the match.</span>
+                        </article>
+                <article class="mode-card">
+                            <span class="mode-media"><img src="images/home/home-bridge.jpg?v=1" alt="" width="640" height="360" loading="lazy" decoding="async"></span>
+                            <strong>Conversation Bridge</strong><span>BIM to text, and text to a filmed sign.</span>
+                        </article>
+                <article class="mode-card">
+                            <span class="mode-media"><img src="images/home/home-context.jpg?v=1" alt="" width="640" height="360" loading="lazy" decoding="async"></span>
+                            <strong>Context</strong><span>Supported phrases for a situation.</span>
+                        </article>
+                <article class="mode-card">
+                            <span class="mode-media"><img src="images/home/home-urgent.jpg?v=1" alt="" width="640" height="360" loading="lazy" decoding="async"></span>
+                            <strong>Urgent phrases</strong><span>Learn every filmed emergency sign in Learn.</span>
+                        </article>
             </div>
         </div>
     </section>
@@ -244,38 +191,94 @@
     <section class="home-block home-features" aria-labelledby="featureTitle">
         <div class="home-block-inner">
             <p class="home-kicker">Product</p>
-            <h2 id="featureTitle">Built for communication.</h2>
-            <div class="feat-grid">
-                <article class="feat-card feat-wide">
-                    <p class="feat-index">01</p>
+            <h2 id="featureTitle">Built for <span class="feat-accent">communication.</span></h2>
+            <p class="feat-lead">Six tools that carry a sign from your camera to a conversation, in the language the other person reads.</p>
+            <div class="feat-grid" id="featGrid">
+                <article class="feat-card feat-wide" style="--accent: #5eead4; --i: 0">
+                    <div class="feat-head">
+                        <span class="feat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M11 10.5V4a1.5 1.5 0 0 1 3 0v6.5"/><path d="M14 10.5V5.5a1.5 1.5 0 0 1 3 0V13"/><path d="M17 9.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-2.7L4.3 14.6a1.6 1.6 0 0 1 2.6-1.8L8 14"/></svg></span>
+                        <p class="feat-index">01</p>
+                    </div>
                     <h3>AI sign recognition</h3>
-                    <p>On Translate, a camera frame is sent to a Roboflow model through the SignBridge server. A real result appears only after a BIM-trained model is connected.</p>
+                    <p>Sign to text collects a short sequence of hand landmarks and compares it with verified BIM films. A confident match is added once. A weak match is not treated as correct.</p>
+                    <div class="feat-scan" aria-hidden="true">
+                        <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round"><path d="M33 58L24 50L17 43L12 35L9 28"/><path d="M33 58L27 38" opacity=".3"/><path d="M27 38L26 28L25 20L24 13"/><path d="M33 58L33 36" opacity=".3"/><path d="M33 36L34 25L34 16L34 8"/><path d="M33 58L39 38" opacity=".3"/><path d="M39 38L42 28L44 21L45 15"/><path d="M33 58L44 43" opacity=".3"/><path d="M44 43L49 36L53 31L56 26"/><path d="M27 38L33 36L39 38L44 43" opacity=".3"/><circle class="lm" cx="33" cy="58" r="1.6"/><circle class="lm" cx="24" cy="50" r="1.6"/><circle class="lm" cx="17" cy="43" r="1.6"/><circle class="lm" cx="12" cy="35" r="1.6"/><circle class="lm" cx="9" cy="28" r="1.6"/><circle class="lm" cx="27" cy="38" r="1.6"/><circle class="lm" cx="26" cy="28" r="1.6"/><circle class="lm" cx="25" cy="20" r="1.6"/><circle class="lm" cx="24" cy="13" r="1.6"/><circle class="lm" cx="33" cy="36" r="1.6"/><circle class="lm" cx="34" cy="25" r="1.6"/><circle class="lm" cx="34" cy="16" r="1.6"/><circle class="lm" cx="34" cy="8" r="1.6"/><circle class="lm" cx="39" cy="38" r="1.6"/><circle class="lm" cx="42" cy="28" r="1.6"/><circle class="lm" cx="44" cy="21" r="1.6"/><circle class="lm" cx="45" cy="15" r="1.6"/><circle class="lm" cx="44" cy="43" r="1.6"/><circle class="lm" cx="49" cy="36" r="1.6"/><circle class="lm" cx="53" cy="31" r="1.6"/><circle class="lm" cx="56" cy="26" r="1.6"/></svg>
+                        <span class="feat-scan-line"></span>
+                        <span class="feat-scan-tag">Tracking hand landmarks</span>
+                    </div>
+                    <div class="feat-flow" aria-hidden="true">
+                        <span class="feat-node">
+                            <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M32 54V38M32 38 18 30M32 38 24 20M32 38 33 14M32 38 42 20M32 38 48 32" opacity=".55"/>
+                                <path d="M18 30 24 20 33 14 42 20 48 32" opacity=".3"/>
+                                <circle class="lm" cx="32" cy="54" r="2.6"/><circle class="lm" cx="32" cy="38" r="2.6"/>
+                                <circle class="lm" cx="18" cy="30" r="2.6"/><circle class="lm" cx="24" cy="20" r="2.6"/>
+                                <circle class="lm" cx="33" cy="14" r="2.6"/><circle class="lm" cx="42" cy="20" r="2.6"/>
+                                <circle class="lm" cx="48" cy="32" r="2.6"/>
+                            </svg>
+                            <em>Landmarks</em>
+                        </span>
+                        <i class="feat-link-line"></i>
+                        <span class="feat-node">
+                            <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="16" width="44" height="32" rx="6"/><path d="M28 26l12 6-12 6z" fill="currentColor" stroke="none"/></svg>
+                            <em>BIM films</em>
+                        </span>
+                        <i class="feat-link-line"></i>
+                        <span class="feat-node feat-node-ok">
+                            <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M16 33l11 11 21-23"/></svg>
+                            <em>Confident match</em>
+                        </span>
+                    </div>
+                    <div class="feat-meter" aria-hidden="true"><span>Match strength</span><b></b></div>
                 </article>
-                <article class="feat-card">
-                    <p class="feat-index">02</p>
+                <article class="feat-card feat-lang" style="--accent: #22d3ee; --i: 1">
+                    <div class="feat-head">
+                        <span class="feat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.6 2.6 3.9 5.6 3.9 9S14.600 18.400 12 21c-2.600-2.600-3.900-5.600-3.900-9S9.400 5.600 12 3z"/></svg></span>
+                        <p class="feat-index">02</p>
+                    </div>
                     <h3>Multilingual translation</h3>
-                    <p>A recognised sign is written in the language you choose, including Malay, Chinese, Tamil, Arabic, Spanish, French, Japanese, and others.</p>
+                    <p>A recognised sign is written in the language you choose: English, Malay, Chinese, Tamil, Arabic, Spanish, French, Indonesian, Japanese, Korean, Hindi, Thai, German, Portuguese, or Vietnamese.</p>
+                    <ul class="feat-chips" aria-hidden="true">
+                        <li lang="en">English</li><li lang="ms">Bahasa Melayu</li><li lang="zh">中文</li><li lang="ta">தமிழ்</li><li lang="ar">العربية</li>
+                        <li lang="es">Español</li><li lang="fr">Français</li><li lang="id">Indonesia</li><li lang="ja">日本語</li><li lang="ko">한국어</li>
+                        <li lang="hi">हिन्दी</li><li lang="th">ไทย</li><li lang="de">Deutsch</li><li lang="pt">Português</li><li lang="vi">Tiếng Việt</li>
+                    </ul>
                 </article>
-                <article class="feat-card">
-                    <p class="feat-index">03</p>
+                <article class="feat-card feat-voice" style="--accent: #e8c46e; --i: 2">
+                    <div class="feat-head">
+                        <span class="feat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3.500L12 18V6L7.500 10z"/><path d="M15.500 9.500a3.500 3.500 0 0 1 0 5"/><path d="M18 7a7 7 0 0 1 0 10"/></svg></span>
+                        <p class="feat-index">03</p>
+                    </div>
                     <h3>Text-to-speech</h3>
                     <p>Hear the English translation spoken from the camera screen.</p>
+                    <div class="feat-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
                 </article>
-                <article class="feat-card">
-                    <p class="feat-index">04</p>
+                <article class="feat-card feat-learn" style="--accent: #5eead4; --i: 3">
+                    <div class="feat-head">
+                        <span class="feat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.500C5 5 8 4.600 12 6.500c4-1.900 7-1.500 9 0V19c-2-1.500-5-1.900-9 0-4-1.900-7-1.500-9 0z"/><path d="M12 6.500V19"/></svg></span>
+                        <p class="feat-index">04</p>
+                    </div>
                     <h3>Learn BIM</h3>
                     <p>Open the sign list, hear the word, and read how each supported sign is formed.</p>
-                    <button type="button" class="feat-link" data-page="learn">Open Learn</button>
+                    <button type="button" class="feat-link" data-page="learn">Open Learn <span aria-hidden="true">→</span></button>
                 </article>
-                <article class="feat-card">
-                    <p class="feat-index">05</p>
+                <article class="feat-card feat-history" style="--accent: #a7f3d0; --i: 4">
+                    <div class="feat-head">
+                        <span class="feat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.500h8M8 12.500h5"/></svg></span>
+                        <p class="feat-index">05</p>
+                    </div>
                     <h3>Translation history</h3>
                     <p>Translations are meant to stay available so a conversation can be read again later.</p>
+                    <div class="feat-bubbles" aria-hidden="true"><span>Terima kasih</span><span>Thank you</span><span lang="zh">谢谢</span></div>
                 </article>
-                <article class="feat-card">
-                    <p class="feat-index">06</p>
+                <article class="feat-card feat-access" style="--accent: #22d3ee; --i: 5">
+                    <div class="feat-head">
+                        <span class="feat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.500" r="1.800"/><path d="M5 8.500c4.600 1.300 9.400 1.300 14 0M12 9v5.500M8.500 20.500 12 14.500l3.500 6"/></svg></span>
+                        <p class="feat-index">06</p>
+                    </div>
                     <h3>Accessible interface</h3>
                     <p>Large type, keyboard access, and a reduced-motion path through this page.</p>
+                    <ul class="feat-chips feat-chips-sm" aria-hidden="true"><li>Large type</li><li>Keyboard</li><li>Reduced motion</li></ul>
                 </article>
             </div>
         </div>
@@ -284,7 +287,7 @@
     <section class="home-cta" aria-labelledby="ctaTitle">
         <div class="home-cta-inner">
             <h2 id="ctaTitle">Communication should have no barriers.</h2>
-            <p>SignBridge carries a recognised sign into many spoken languages.</p>
+            <p>2Sign carries a recognised sign into many spoken languages.</p>
             <button type="button" class="home-cta-btn" data-page="translate">Start translating <span class="arrow" aria-hidden="true">→</span></button>
         </div>
     </section>
@@ -295,44 +298,39 @@
         <div class="sb-cam-frame" id="cameraStage">
             <div class="sb-cam-label">
                 <span class="sb-live-dot" id="liveDot"></span>
-                <span id="camLabelText">Live camera</span>
+                <span id="camLabelText">Camera off</span>
             </div>
             <video id="sbVideo" playsinline muted></video>
             <canvas id="sbOverlay"></canvas>
-            <button type="button" class="sb-cam-off show" id="cameraOff">Turn on the camera, then allow camera access</button>
+            <div class="sb-cam-off show" id="cameraOff" role="status">Press the camera icon to turn the camera on</div>
             <div class="sb-cue" id="cueA" hidden></div>
             <div class="sb-cue sb-cue-b" id="cueB" hidden></div>
-            <div class="sb-hold" id="holdRing" hidden>
-                <span></span>
-                <em>Wait</em>
-            </div>
 
             <div class="sb-cam-tools" aria-label="Camera controls">
                 <button type="button" class="sb-nav-btn sb-nav-primary sb-icon-btn" id="btnCamToggle" title="Turn camera on" aria-label="Turn camera on">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 10l4.5-3v7"/><rect x="3" y="7" width="12" height="10" rx="2"/><path d="M3 3l18 18"/></svg>
                 </button>
-                <button type="button" class="sb-nav-btn sb-icon-btn" id="btnSpeak" title="Speak translation" aria-label="Speak translation">
+                <button type="button" class="sb-nav-btn sb-icon-btn" id="btnSpeak" title="Turn microphone off" aria-label="Turn microphone off" aria-pressed="true">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/><path d="M8 21h8"/></svg>
                 </button>
             </div>
             <!-- Big on-camera translation text -->
             <div class="sb-caption" id="captionBar" aria-live="polite">
                 <p class="sb-caption-kicker">Translation</p>
-                <p class="sb-caption-text" id="sentenceBox">Sign to see the translation here…</p>
+                <p class="sb-caption-text" id="sentenceBox">Waiting for a sign</p>
             </div>
         </div>
-                            <p class="sb-cam-help" id="camHelp">Sign a sentence. The text appears here as Sign-Speak reads it.</p>
+            <p class="sb-hand-status" id="handStatus" role="status">Camera is off</p>
+            <p class="sb-cam-help" id="camHelp">Hold a trained BIM sign still. Cloud recognition updates the translation when the model is confident.</p>
     </section>
 
     <aside class="sb-side">
-        <div class="sb-lang-menu" id="langMenu">
-            <label class="sb-kicker" for="langMenuBtn">Output language</label>
-            <button type="button" class="sb-lang-btn" id="langMenuBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="langMenuList">English</button>
-            <select id="outLang" class="sb-lang-native" aria-hidden="true" tabindex="-1"></select>
-            <ul class="sb-lang-list" id="langMenuList" role="listbox" aria-label="Output language" hidden></ul>
-        </div>
         <div class="sb-panel-translate" id="panelTranslate">
-            <p class="sb-status-line" id="rfStatus" role="status" aria-live="polite">Status: Ready</p>
+            <div class="sb-dir" role="tablist" aria-label="Translation direction">
+                <button type="button" class="sb-dir-btn is-on" data-dir="sign" role="tab" aria-selected="true">Sign to text</button>
+                <button type="button" class="sb-dir-btn" data-dir="type" role="tab" aria-selected="false">Text to sign</button>
+            </div>
+            <div data-dir-panel="sign">
             <article class="sb-result-card" id="resultCard" hidden aria-live="polite">
                 <p class="sb-result-kicker" id="resultKicker">Sign recognized</p>
                 <div class="sb-rf-spinner" id="resultSpinner" hidden aria-hidden="true"></div>
@@ -340,35 +338,92 @@
                 <p class="sb-result-conf" id="resultConf">Confidence: —</p>
                 <p class="sb-result-quote" id="resultTranslation">—</p>
             </article>
-            <div class="sb-guess-block">
-                <p class="sb-kicker">Recognized sign</p>
-                <h2 class="sb-live-guess" id="liveGuess">—</h2>
-                <p class="sb-live-meta" id="liveGuessMeta">Confidence: —</p>
-                <div class="sb-conf-track" aria-label="Confidence"><span class="sb-conf-bar" id="confBar"></span></div>
+            <section class="sb-simple" aria-label="Translation">
+                <div class="sb-lang-menu" id="langMenu">
+                    <label class="sb-kicker" for="langMenuBtn">Language</label>
+                    <button type="button" class="sb-lang-btn" id="langMenuBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="langMenuList">English</button>
+                    <select id="outLang" class="sb-lang-native" aria-hidden="true" tabindex="-1"></select>
+                    <ul class="sb-lang-list" id="langMenuList" role="listbox" aria-label="Output language" hidden></ul>
+                </div>
+                <div class="sb-readout">
+                    <p class="sb-kicker">Detected signs</p>
+                    <p class="sb-gloss-chips" id="bimGlossChips">Waiting for signs…</p>
+                    <p class="sb-kicker">AI interpretation</p>
+                    <p class="sb-sentence is-empty" id="sentenceBoxSide">Waiting for a sign</p>
+                    <button type="button" class="sb-tool" id="btnBimResetGloss">Reset signs</button>
+                    <button type="button" class="sb-tool" id="btnTranslateShot">Translate this frame</button>
+                </div>
+                <div id="signSignerAnchor">
+                    <div class="sb-demo-panel sb-translate-signer" hidden>
+                        <video id="typeSigner" class="sb-signer" muted playsinline preload="metadata"></video>
+                        <img class="sb-signer sb-signer-still" alt="" hidden>
+                        <canvas id="typeSignCanvas" class="sb-signer sb-signer-canvas" hidden aria-hidden="true"></canvas>
+                        <p class="sb-signer-note" id="typeSignerNote" hidden></p>
+                    </div>
+                </div>
+                <p class="sb-ai-status" id="aiLiveStatus" data-state="ready" hidden>Ready</p>
+                <div class="sb-detect" hidden>
+                    <p class="sb-kicker">Sign</p>
+                    <p class="sb-live-guess is-idle" id="liveGuess">—</p>
+                    <p class="sb-live-meta" id="liveGuessMeta">Waiting for a sign</p>
+                </div>
+                <div class="sb-conf-track is-off" aria-label="Recognition confidence" hidden><span class="sb-conf-bar" id="confBar"></span></div>
+                <p class="sb-conf-note" id="confNote" hidden>Not completely sure</p>
+                <ul class="sb-alt-list" id="altList" hidden></ul>
+                <div class="sb-correct" id="signCorrect" hidden>
+                    <button type="button" class="sb-tool" id="signYes">Correct</button>
+                    <button type="button" class="sb-tool" id="signNo">Incorrect</button>
+                </div>
+                <div class="sb-sign-fix" id="signFix" hidden>
+                    <label class="sb-kicker" for="signFixList">Intended sign</label>
+                    <select id="signFixList"></select>
+                    <button type="button" class="sb-tool" id="signFixSave">Save correction</button>
+                </div>
+                <div class="sb-buffer" id="signBuffer" aria-label="Recognised signs" hidden></div>
+                <div class="sb-tool-row" hidden>
+                    <button type="button" class="sb-tool" id="signUndo">Undo</button>
+                    <button type="button" class="sb-tool" id="signClear">Clear</button>
+                </div>
+                <p class="sb-sentence sb-recognized-source" id="recognizedPlain" hidden>—</p>
+                <div class="sb-clarify" id="clarifyBox">
+                    <p class="sb-kicker">Did you mean?</p>
+                    <div class="sb-clarify-chips" id="clarifyChips"></div>
+                </div>
+                <details class="sb-more">
+                    <summary>About this page</summary>
+                    <p class="sb-vocab-note">Turn on the camera and hold a trained BIM sign still. The translation appears here and can be spoken aloud.</p>
+                    <p class="sb-privacy-note">The camera is used for sign recognition. 2Sign does not record or store the video.</p>
+                </details>
+            </section>
             </div>
-
-            <div class="sb-sentence-block">
-                <p class="sb-kicker">Translated text</p>
-                <p class="sb-sentence" id="sentenceBoxSide">Sign to see the translation here…</p>
-                <div class="sb-chips" id="signChips"></div>
-            </div>
-
-            <div class="sb-clarify" id="clarifyBox">
-                <p class="sb-kicker">Did you mean?</p>
-                <div class="sb-clarify-chips" id="clarifyChips"></div>
-            </div>
+            <form class="sb-type-sign" id="typeSignForm" data-dir-panel="type" hidden>
+                <label class="sb-kicker" for="typeSignInput">Text to sign</label>
+                <textarea id="typeSignInput" class="sb-sentence-edit" rows="2" maxlength="240" placeholder="Father, car, family, thank you…"></textarea>
+                <div class="sb-tool-row">
+                    <button type="submit" class="sb-tool">Show the signs</button>
+                </div>
+                <div class="sb-type-stage" id="typeSignerAnchor"></div>
+                <p class="sb-type-status is-empty" id="typeSignNow">The signs appear here.</p>
+                <p class="sb-demo-hint" id="typeSignHow"></p>
+                <ol class="sb-type-list" id="typeSignList"></ol>
+                <p class="sb-type-count" id="typeSignCount"></p>
+                <div class="sb-type-vocab" id="typeSignVocab" role="list" aria-label="Supported signs"></div>
+            </form>
         </div>
 
         <div class="sb-panel-practice" id="panelPractice" hidden>
             <div class="sb-practice-heading">
                 <div class="sb-level-badge" id="levelBadge">Level 4</div>
                 <p class="sb-practice-meta" id="lessonMeta">Sign 3 of 6</p>
-                <h1 class="sb-practice-word" id="nowSigning">Coat</h1>
+                <h1 class="sb-practice-word" id="nowSigning">Thank you</h1>
             </div>
             <div class="sb-demo-panel">
                 <div class="sb-demo-glow" aria-hidden="true"></div>
-                <canvas id="sbAvatar"></canvas>
-                <p class="sb-demo-hint" id="howHint">Watch the model, then copy the ASL sign.</p>
+                <canvas id="sbAvatar" hidden></canvas>
+                <video id="sbSigner" class="sb-signer" muted playsinline preload="metadata" hidden></video>
+                <img class="sb-signer sb-signer-still" alt="" hidden>
+                <p class="sb-signer-note" id="signerNote" hidden></p>
+                <p class="sb-demo-hint" id="howHint">Copy the person signing Bahasa Isyarat Malaysia.</p>
             </div>
             <section class="sb-score-card" id="practiceScoreCard" aria-live="polite">
                 <div class="sb-score-top">
@@ -376,8 +431,15 @@
                     <p class="sb-score-value" id="practiceScoreValue">—</p>
                 </div>
                 <div class="sb-conf-track" aria-hidden="true"><span class="sb-conf-bar" id="practiceScoreBar"></span></div>
-                <p class="sb-score-note" id="practiceScoreNote">Show the sign to the camera. This score comes from the hand tracker.</p>
+                <p class="sb-score-note" id="practiceScoreNote">Record the whole sign, then submit.</p>
+                <p class="sb-score-note" id="practiceResult">Accuracy appears after you submit.</p>
+                <p class="sb-practice-meta" id="practiceStreak">Streak: 0</p>
                 <ul class="sb-score-tips" id="practiceTips"></ul>
+                <div class="sb-tool-row">
+                    <button type="button" class="sb-tool" id="practiceRecord">Record</button>
+                    <button type="button" class="sb-tool" id="practiceSubmit" disabled>Submit</button>
+                    <button type="button" class="sb-tool" id="practiceRetry">Retry</button>
+                </div>
             </section>
         </div>
     </aside>
@@ -385,69 +447,338 @@
 
 <section class="sb-page sb-page-learn" id="pageLearn" data-page-view="learn" hidden>
     <div class="sb-page-inner" id="learnCatalog">
-        <p class="sb-kicker">Learn</p>
-        <h1 class="sb-hero-title">Categories</h1>
-        <p class="sb-hero-lead">Pick a category to open its words.</p>
+        <h1 class="sb-hero-title">Learn BIM</h1>
+        <p class="sb-hero-lead">Pick a category, watch the film, then practise.</p>
         <div class="sb-learn-tools">
-            <input class="sb-learn-search" id="learnSearch" type="search" placeholder="Search categories or words" aria-label="Search categories or words" autocomplete="off">
+            <input class="sb-learn-search" id="learnSearch" type="search" placeholder="Search…" aria-label="Search categories or signs" autocomplete="off">
             <div class="sb-learn-filters" id="learnFilters" role="group" aria-label="Filter categories"></div>
-            <p class="sb-learn-count" id="learnCount" aria-live="polite"></p>
+            <p class="sb-learn-count" id="learnCount" aria-live="polite" hidden></p>
         </div>
         <div class="sb-cat-wrap">
-            <button type="button" class="sb-round-btn" id="learnCatPrev" aria-label="Previous categories">‹</button>
-            <div class="sb-cat-row" id="learnCats" tabindex="0" aria-label="Word categories"></div>
+            <div class="sb-cat-row sb-cat-swiper swiper" id="learnCats" aria-label="Categories">
+                <div class="swiper-wrapper" id="learnCatsTrack"></div>
+            </div>
             <p class="sb-learn-empty" id="learnEmpty" hidden>No categories match that search.</p>
-            <button type="button" class="sb-round-btn is-next" id="learnCatNext" aria-label="Next categories">›</button>
+        </div>
+        <div class="home-swiper-controls sb-learn-controls" id="learnControls">
+            <button type="button" class="home-swiper-btn" id="learnCatPrev" aria-label="Previous category"></button>
+            <nav class="sb-learn-dots" id="learnPager" aria-label="Category pages"></nav>
+            <button type="button" class="home-swiper-btn home-swiper-next" id="learnCatNext" aria-label="Next category"></button>
         </div>
     </div>
     <div class="sb-learn-detail" id="learnShelf" hidden>
-        <div class="sb-page-inner">
-            <button type="button" class="sb-learn-back" id="learnShelfClose">Back</button>
-            <p class="sb-kicker">Learn</p>
-            <h1 class="sb-hero-title" id="learnShelfTitle">Greetings</h1>
-            <p class="sb-hero-lead" id="learnShelfBlurb"></p>
-            <div class="sb-word-grid" id="learnGrid"></div>
+        <div class="sb-page-inner sb-lesson sb-lesson-simple">
+            <button type="button" class="sb-back" id="learnShelfClose">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Back
+            </button>
+            <header class="sb-lesson-head">
+                <div class="sb-lesson-heading">
+                    <h1 class="sb-lesson-title" id="learnShelfTitle">Start here</h1>
+                    <p class="sb-hero-lead sb-lesson-blurb" id="learnShelfBlurb">Watch the filmed sign, then check yourself.</p>
+                </div>
+                <p class="sb-lesson-progress" id="learnProgress" aria-live="polite"></p>
+            </header>
+            <div class="sb-lesson-board">
+                <div class="sb-lesson-stage">
+                    <div class="sb-lesson-viewer">
+                        <div class="sb-lesson-media" id="learnMedia">
+                            <video id="learnVideo" class="sb-signer" muted playsinline loop></video>
+                            <canvas id="learnCanvas" class="sb-signer sb-signer-canvas" hidden aria-hidden="true"></canvas>
+                            <img class="sb-signer sb-signer-still" alt="" hidden>
+                            <p class="sb-signer-note" id="learnNote"></p>
+                        </div>
+                    </div>
+                    <div class="sb-lesson-copy">
+                        <form class="sb-lesson-check" id="learnCheckForm" autocomplete="off" novalidate>
+                            <label class="sb-lesson-check-label" for="learnGuess">What sign is this?</label>
+                            <div class="sb-lesson-check-row">
+                                <input type="text" class="sb-lesson-input" id="learnGuess" name="guess" placeholder="Type your answer" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" maxlength="60">
+                                <button type="submit" class="sb-tool sb-tool-primary" id="learnCheck">Check</button>
+                            </div>
+                            <p class="sb-lesson-feedback" id="learnFeedback" role="status" aria-live="polite" hidden></p>
+                        </form>
+                        <p class="sb-lesson-tip" id="learnTip">Watch the movement once, type what you think it means, then check.</p>
+                        <div class="sb-lesson-actions">
+                            <button type="button" class="sb-tool" id="learnReveal">Show answer</button>
+                            <button type="button" class="sb-tool sb-tool-primary" id="learnPractice">Practice with camera</button>
+                        </div>
+                        <ul class="sb-lesson-steps" aria-label="How to use this lesson">
+                            <li><span>01</span>Watch the filmed BIM sign</li>
+                            <li><span>02</span>Type your guess, then check it</li>
+                            <li><span>03</span>Practise with the camera when ready</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="sb-lesson-navrow" aria-label="Sign navigation">
+                <button type="button" class="sb-lesson-nav" id="learnPrevWord" disabled aria-disabled="true">Previous</button>
+                <button type="button" class="sb-lesson-nav is-next" id="learnNextWord">Next</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="sb-page sb-page-context" id="pageContext" data-page-view="context" hidden>
+    <div class="sb-page-inner">
+        <p class="sb-kicker">Context</p>
+        <h1 class="sb-hero-title">Supported situations</h1>
+        <p class="sb-hero-lead">Each situation lists filmed BIM signs only. A missing phrase is not filled in.</p>
+        <div id="contextList"></div>
+        <div id="contextVideoWrap" hidden>
+            <video id="contextVideo" class="sb-signer" muted playsinline loop autoplay></video>
+            <img class="sb-signer sb-signer-still" alt="" hidden>
+            <p class="sb-signer-note" id="contextNote"></p>
         </div>
     </div>
 </section>
 
 <section class="sb-page sb-page-about" id="pageAbout" data-page-view="about" hidden>
+    <div class="about-shell">
+        <div class="about-stage">
+            <figure class="about-visual">
+                <img src="images/learn/learn-people.jpg" alt="People connecting through shared conversation" width="720" height="960" loading="lazy">
+                <svg class="about-burst" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+                    <circle cx="32" cy="32" r="6" fill="currentColor"/>
+                    <g stroke="currentColor" stroke-width="3" stroke-linecap="round">
+                        <path d="M32 6v10M32 48v10M6 32h10M48 32h10M14 14l7 7M43 43l7 7M50 14l-7 7M21 43l-7 7"/>
+                    </g>
+                </svg>
+            </figure>
+            <div class="about-copy">
+                <h1 class="about-title">About 2<span>Sign</span></h1>
+                <p class="about-lead">Bahasa Isyarat Malaysia, recognised live and answered with filmed signs.</p>
+                <p class="about-body">2Sign supports everyday exchange between Deaf BIM users and hearing people — camera Sign→text with speech, and Text→sign with verified BIM clips.</p>
+                <p class="about-body">Built around a local filmed vocabulary, Roboflow classification, and a simple Translate flow that keeps API keys on the server.</p>
+                <div class="about-actions">
+                    <button type="button" class="about-cta" data-page="translate">Open Translate</button>
+                    <button type="button" class="about-cta about-cta-ghost" data-page="learn">Browse Learn</button>
+                </div>
+                <span class="about-rule" aria-hidden="true"></span>
+            </div>
+        </div>
+
+        <section class="about-gap about-reveal" aria-labelledby="aboutGapTitle">
+            <p class="about-kicker">The gap</p>
+            <h2 id="aboutGapTitle" class="about-quote">Most sign-language AI is built for ASL. <em>Malaysia&rsquo;s Deaf community signs BIM</em>, and BIM still lacks large public annotated datasets.</h2>
+            <p class="about-quote-note">2Sign focuses on that local gap, one filmed sign at a time.</p>
+        </section>
+
+        <section class="about-flow about-reveal" aria-labelledby="aboutFlowTitle">
+            <p class="about-kicker">How it works</p>
+            <h2 id="aboutFlowTitle" class="about-h2">From a filmed sign to a spoken answer</h2>
+            <ol class="about-steps">
+                <li class="about-step" style="--i: 0">
+                    <span class="about-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="14" height="12" rx="2.5"/><path d="M17 10.5 21 8v8l-4-2.5"/></svg></span>
+                    <h3>Film</h3>
+                    <p>Verified BIM films are the source of truth.</p>
+                </li>
+                <li class="about-step" style="--i: 1">
+                    <span class="about-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18V9M10 18V5M16 18v-7M22 18H2"/></svg></span>
+                    <h3>Train</h3>
+                    <p>Frames from those films train a Roboflow classifier.</p>
+                </li>
+                <li class="about-step" style="--i: 2">
+                    <span class="about-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg></span>
+                    <h3>Capture</h3>
+                    <p>Translate sends a camera frame to the server.</p>
+                </li>
+                <li class="about-step" style="--i: 3">
+                    <span class="about-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 17l.8 2.2L22 20l-2.2.8L19 23l-.8-2.2L16 20l2.2-.8z"/></svg></span>
+                    <h3>Recognise</h3>
+                    <p>The server names the sign. A weak match is never passed off as correct.</p>
+                </li>
+                <li class="about-step" style="--i: 4">
+                    <span class="about-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3.5L12 18V6L7.5 10z"/><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5"/><path d="M18 7a7 7 0 0 1 0 10"/></svg></span>
+                    <h3>Respond</h3>
+                    <p>The result is spoken, and can be answered with filmed BIM.</p>
+                </li>
+            </ol>
+        </section>
+
+        <div class="about-bento">
+            <article class="about-card about-card-built about-reveal">
+                <p class="about-kicker">What we built</p>
+                <h2 class="about-h3">Two directions, one prototype</h2>
+                <ul class="about-checks">
+                    <li>A BIM image classifier trained from filmed signs</li>
+                    <li>Live Sign&rarr;text with speech</li>
+                    <li>Text&rarr;sign playback from verified clips</li>
+                    <li>Clear reporting of accuracy, F1, and latency</li>
+                </ul>
+            </article>
+            <article class="about-card about-card-privacy about-reveal">
+                <span class="about-lock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+                <p class="about-kicker">Privacy</p>
+                <h2 class="about-h3">Frames for recognition only</h2>
+                <p>Camera frames are used for recognition only. The Roboflow API key stays on the server and never appears in page JavaScript.</p>
+            </article>
+            <article class="about-card about-card-limits about-reveal">
+                <p class="about-kicker about-kicker-gold">Honest limits</p>
+                <h2 class="about-h3">Not a certified interpreter</h2>
+                <p>A starter vocabulary, same-signer hold-out metrics, and no continuous grammar model.</p>
+            </article>
+            <article class="about-card about-card-next about-reveal">
+                <p class="about-kicker">What&rsquo;s next</p>
+                <h2 class="about-h3">Roadmap</h2>
+                <ol class="about-road">
+                    <li>More sign classes</li>
+                    <li>Signer-independent tests</li>
+                    <li>Deaf community validation</li>
+                </ol>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="sb-page sb-page-talk" id="pageTalk" data-page-view="conversation" hidden>
+    <div class="sb-page-inner sb-talk-layout">
+        <aside class="sb-convo-side" aria-label="Saved conversations">
+            <p class="sb-kicker">Recent conversations</p>
+            <button type="button" class="sb-tool" id="convoNew">New conversation</button>
+            <div id="convoList"></div>
+        </aside>
+        <div>
+            <p class="sb-kicker">Conversation</p>
+            <h1 class="sb-hero-title">Two ways to talk</h1>
+            <p class="sb-hero-lead">Person A can add a sign line. Person B can speak or type. 2Sign stores the text on this browser. It does not invent a reply.</p>
+            <label class="sb-kicker" for="convoName">Name</label>
+            <input id="convoName" class="sb-sentence-edit" type="text" maxlength="40" aria-label="Conversation name">
+            <p id="speechSupport" class="sb-vocab-note" hidden>Speech recognition is not supported in this browser. Please use Chrome or enter text manually.</p>
+            <div class="sb-chat" id="chatLog" aria-live="polite"></div>
+            <form class="sb-chat-form" id="chatForm">
+                <label class="sb-kicker" for="chatInput">Text</label>
+                <input id="chatInput" type="text" maxlength="240" placeholder="Type a reply">
+                <div class="sb-tool-row">
+                    <button type="button" class="sb-tool" id="chatSign">Add sign line</button>
+                    <button type="button" class="sb-tool" id="chatMic">Speak</button>
+                    <button type="button" class="sb-tool" id="chatCam" data-page="translate">Camera</button>
+                    <button type="submit" class="sb-tool">Send text</button>
+                    <button type="button" class="sb-tool" id="chatReplay">Replay</button>
+                    <button type="button" class="sb-tool" id="chatClear">Clear messages</button>
+                    <button type="button" class="sb-tool" id="convoDelete">Delete conversation</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<section class="sb-page" id="pageSettings" data-page-view="settings" hidden>
+    <div class="sb-page-inner set-page">
+        <h1 class="sb-hero-title">Settings</h1>
+        <p class="sb-hero-lead">These choices stay in this browser. Keyboard users can reach every control with Tab.</p>
+        <div class="set-layout">
+            <nav class="set-nav" aria-label="Settings sections">
+                <p class="set-nav-label">Customize</p>
+                <button type="button" class="set-nav-btn is-active" data-set-target="setDisplay"><span class="set-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2.500"/><path d="M8 20h8M12 16v4"/></svg></span>Display</button>
+                <button type="button" class="set-nav-btn" data-set-target="setAccess"><span class="set-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.500" r="1.800"/><path d="M5 8.500c4.600 1.300 9.400 1.300 14 0M12 9v5.500M8.500 20.500 12 14.500l3.500 6"/></svg></span>Accessibility</button>
+                <button type="button" class="set-nav-btn" data-set-target="setSound"><span class="set-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3.5L12 18V6L7.500 10z"/><path d="M15.500 9.500a3.500 3.500 0 0 1 0 5"/><path d="M18 7a7 7 0 0 1 0 10"/></svg></span>Captions &amp; sound</button>
+                <button type="button" class="set-nav-btn" data-set-target="setPrivacy"><span class="set-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2.500"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>Privacy</button>
+            </nav>
+            <div class="set-content">
+                <section class="set-section" id="setDisplay" aria-labelledby="setDisplayTitle">
+                    <h2 class="set-heading" id="setDisplayTitle">Display</h2>
+                    <p class="set-group-label">Appearance</p>
+                    <div class="set-list">
+                    <div class="set-row">
+                        <span class="set-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></span>
+                        <div class="set-copy"><p class="set-title" id="setThemeLabel">Dark mode</p><p class="set-desc">Switch between the dark and light look.</p></div>
+                        <button type="button" class="sb-a11y-toggle set-switch" data-theme-toggle aria-pressed="true" aria-labelledby="setThemeLabel">On</button>
+                    </div>
+                        <div class="set-row set-row-block">
+                            <div class="set-row-top">
+                                <span class="set-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5h16v2M12 5v14M9 19h6"/></svg></span>
+                                <div class="set-copy"><p class="set-title" id="settingsTextLabel">Font size</p><p class="set-desc">Make every page easier to read.</p></div>
+                            </div>
+                            <div class="set-seg" role="group" aria-labelledby="settingsTextLabel">
+                                <button type="button" data-text="sm" aria-pressed="false">Small</button>
+                                <button type="button" data-text="md" aria-pressed="true">Medium</button>
+                                <button type="button" data-text="lg" aria-pressed="false">Large</button>
+                                <button type="button" data-text="xl" aria-pressed="false">Extra large</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="set-section" id="setAccess" aria-labelledby="setAccessTitle">
+                    <h2 class="set-heading" id="setAccessTitle">Accessibility</h2>
+                    <p class="set-group-label">Easier viewing</p>
+                    <div class="set-list">
+                    <div class="set-row">
+                        <span class="set-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17" /><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></svg></span>
+                        <div class="set-copy"><p class="set-title" id="setContrastLabel">High contrast</p><p class="set-desc">Stronger borders and colours so text stands out.</p></div>
+                        <button type="button" class="sb-a11y-toggle set-switch" data-contrast-toggle aria-pressed="false" aria-labelledby="setContrastLabel">Off</button>
+                    </div>
+                    <div class="set-row">
+                        <span class="set-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c2.5 0 2.5-6 5-6s2.500 12 5 12 2.500-6 5-6h3"/></svg></span>
+                        <div class="set-copy"><p class="set-title" id="setMotionLabel">Reduced motion</p><p class="set-desc">Turn off animations and transitions.</p></div>
+                        <button type="button" class="sb-a11y-toggle set-switch" data-motion-toggle aria-pressed="false" aria-labelledby="setMotionLabel">Off</button>
+                    </div>
+                    </div>
+                </section>
+
+                <section class="set-section" id="setSound" aria-labelledby="setSoundTitle">
+                    <h2 class="set-heading" id="setSoundTitle">Captions &amp; sound</h2>
+                    <p class="set-group-label">Translation output</p>
+                    <div class="set-list">
+                    <div class="set-row">
+                        <span class="set-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 10.500a2 2 0 1 0 0 3M17 10.500a2 2 0 1 0 0 3"/></svg></span>
+                        <div class="set-copy"><p class="set-title" id="setCaptionLabel">Captions</p><p class="set-desc">Show the translation as large text over the camera.</p></div>
+                        <button type="button" class="sb-a11y-toggle set-switch" data-caption-toggle aria-pressed="true" aria-labelledby="setCaptionLabel">On</button>
+                    </div>
+                    <div class="set-row">
+                        <span class="set-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3.5L12 18V6L7.500 10z"/><path d="M15.500 9.500a3.500 3.500 0 0 1 0 5"/><path d="M18 7a7 7 0 0 1 0 10"/></svg></span>
+                        <div class="set-copy"><p class="set-title" id="setSoundLabel">Sound</p><p class="set-desc">Speak translations aloud.</p></div>
+                        <button type="button" class="sb-a11y-toggle set-switch" data-sound-toggle aria-pressed="true" aria-labelledby="setSoundLabel">On</button>
+                    </div>
+                    </div>
+                </section>
+
+                <section class="set-section" id="setPrivacy" aria-labelledby="setPrivacyTitle">
+                    <h2 class="set-heading" id="setPrivacyTitle">Privacy</h2>
+                    <p class="set-group-label">Your data</p>
+                    <div class="set-list">
+                        <div class="set-row">
+                            <span class="set-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2.500"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+                            <div class="set-copy"><p class="set-title">Camera and microphone</p><p class="set-desc">They stay off until you press a button that needs them.</p></div>
+                            <button type="button" class="set-btn" data-page="privacy">View details</button>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="set-actions">
+                    <button type="button" class="set-btn set-btn-primary" id="settingsReset"><span class="set-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.500-5.800"/><path d="M4 4v4.500h4.500"/></svg></span>Reset to defaults</button>
+                    <p class="set-saved" id="settingsSaved" role="status" aria-live="polite"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="sb-page" id="pagePrivacy" data-page-view="privacy" hidden>
     <div class="sb-page-inner">
-        <p class="sb-kicker">About</p>
-        <h1 class="sb-hero-title">SignBridge</h1>
-        <p class="sb-hero-lead">Bridging communication through signs.</p>
+        <button type="button" class="sb-back" data-page="settings">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Back
+        </button>
+        <p class="sb-kicker">Privacy</p>
+        <h1 class="sb-hero-title">What stays on this device</h1>
         <div class="sb-card-grid">
             <article class="sb-sign-card">
-                <h2>What this is</h2>
-                <p>SignBridge is an academic prototype for everyday conversations between Malaysian Sign Language (BIM) users and people who do not sign. A recognised sign can become written words, so the exchange can continue.</p>
+                <h2>Camera</h2>
+                <p>The camera opens only after you start it. 2Sign does not record or save the video. Hand landmarks are processed in the browser by MediaPipe.</p>
             </article>
             <article class="sb-sign-card">
-                <h2>Who it is for</h2>
-                <p>It is meant for simple, practical moments: greetings, asking for help, finding a place, or practising common words. It is a study tool and a demo, not a certified interpreting service.</p>
+                <h2>Microphone</h2>
+                <p>Speech recognition uses the browser’s microphone when you press Speak in Conversation, and only in browsers that support it. The audio is not saved by 2Sign.</p>
             </article>
             <article class="sb-sign-card">
-                <h2>Translate</h2>
-                <p>The camera button on the picture opens the browser camera. A real BIM result appears only after a model trained on those signs is connected. The written line can be spoken aloud.</p>
+                <h2>Translations</h2>
+                <p>Known signs are translated with a glossary stored in the app. That glossary is not an external translation API. A captured frame, when you ask for one, is handled by the local server and may be sent to Roboflow if that model is configured.</p>
             </article>
             <article class="sb-sign-card">
-                <h2>Practice</h2>
-                <p>Practice watches the hand with the on-device tracker and scores how close the shape and motion are to the lesson. It lists what to adjust on the way to 100%. That score is practice feedback, not a formal BIM grade.</p>
-            </article>
-            <article class="sb-sign-card">
-                <h2>Learn</h2>
-                <p>Learn groups everyday words into categories such as greetings, help, numbers, colours, school, and transport. You can search and filter them, hear a word, and read a short meaning. The photos illustrate the topic. They are not diagrams of a sign, and new study words do not invent a BIM handshape.</p>
-            </article>
-            <article class="sb-sign-card">
-                <h2>Languages</h2>
-                <p>You choose the written language on Translate. English, Bahasa Melayu, Mandarin, and Tamil for the placeholder signs come from a glossary stored in the app. Words the glossary does not cover stay labelled rather than being guessed. This is not a live translation service.</p>
-            </article>
-            <article class="sb-sign-card">
-                <h2>On this computer</h2>
-                <p>Finished translations and personalised signs are saved in a local database on this computer. Camera pictures are not kept. The Roboflow key stays on the server and is never placed in the page.</p>
-            </article>
-            <article class="sb-sign-card">
-                <h2>Please note</h2>
-                <p>SignBridge does not replace a professional sign language interpreter. Lighting, framing, and the signs a connected model was trained on all change the result. The name list in the app is vocabulary, not proof that those signs are recognised.</p>
+                <h2>Conversation history</h2>
+                <p>Conversation text is saved in this browser’s localStorage. Saved translation rows can also be stored in the local SQLite file on this computer. Camera video is not part of that history. You can delete a conversation or clear messages yourself.</p>
             </article>
         </div>
     </div>
@@ -492,12 +823,16 @@
     <canvas id="sbCapture" width="640" height="480"></canvas>
 </div>
 
-<script>window.CC_SIGNBRIDGE = { userId: 'local', mode: 'translate', dialect: 'ASL' };</script>
+<script>window.CC_2SIGN = { userId: 'local', mode: 'translate', dialect: 'BIM' };</script>
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js" crossorigin="anonymous"></script>
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
-<script src="languages.js?v=1"></script>
-    <script src="signbridge.js?v=30"></script>
-<script src="home.js?v=16"></script>
+<script src="vendor/swiper-bundle.min.js"></script>
+<script src="languages.js?v=3"></script>
+<script src="data/bim-vocabulary.js?v=20"></script>
+<script src="bim-grammar.js?v=1"></script>
+<script src="learn-answer.js?v=1"></script>
+<script src="2sign.js?v=206"></script>
+<script src="home.js?v=32"></script>
 </body>
 </html>

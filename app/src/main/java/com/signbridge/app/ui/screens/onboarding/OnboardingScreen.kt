@@ -36,7 +36,7 @@ private data class OnboardingPage(val title: String, val description: String)
 private val pages = listOf(
     OnboardingPage(
         "Communicate Without Barriers",
-        "SignBridge helps connect BIM users with people who do not understand Malaysian Sign Language."
+        "2Sign helps connect BIM users with people who do not understand Malaysian Sign Language."
     ),
     OnboardingPage(
         "Show Your Sign",
@@ -44,7 +44,7 @@ private val pages = listOf(
     ),
     OnboardingPage(
         "Understand the Message",
-        "SignBridge sends the captured input to the translation service and displays the result."
+        "2Sign sends the captured input to the translation service and displays the result."
     )
 )
 

@@ -40,6 +40,14 @@ fun ResultScreen(
     ) {
         Text("Translation Result", style = MaterialTheme.typography.headlineMedium)
 
+        if (result.isDemo) {
+            Text(
+                text = "Demo mode: this is a sample result from the server, not a real recognition.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error
+            )
+        }
+
         AppCard {
             Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 LabeledValue("Detected Sign", result.detectedSign)

@@ -1,0 +1,4 @@
+tensorflow>=2.19,<2.21
+numpy>=1.26
+mediapipe>=0.10.14
+opencv-python>=4.9
