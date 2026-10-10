@@ -1,4 +1,8 @@
 tensorflow>=2.19,<2.21
-numpy>=1.26
+numpy>=1.26,<2.2
 mediapipe>=0.10.14
 opencv-python>=4.9
+# Live YOLOv5 translation (scripts/train_yolov5_bim.py)
+ultralytics>=8.3
+torch>=2.2
+torchvision>=0.17

@@ -184,8 +184,17 @@ def public_status(settings=None):
         bim_match = bim_match_service.status()
     except Exception:
         pass
+    yolo_v5 = {"loaded": False}
+    try:
+        from services import yolo_v5 as yolo_v5_service
+
+        yolo_v5 = yolo_v5_service.status()
+    except Exception:
+        pass
     engine = "local"
-    if settings["demo_mode"]:
+    if yolo_v5.get("loaded"):
+        engine = "yolov5"
+    elif settings["demo_mode"]:
         engine = "demo"
     elif configured:
         engine = "roboflow"
@@ -203,6 +212,7 @@ def public_status(settings=None):
         "engine": engine,
         "bimLstm": bim_lstm,
         "bimMatch": bim_match,
+        "yoloV5": yolo_v5,
         "vocabulary": [{"id": key, "label": label} for key, label in BIM_SIGNS.items()],
         "landmarks": _landmark_status(),
     }

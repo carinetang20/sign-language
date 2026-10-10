@@ -63,6 +63,14 @@ data/
 
 # Generated Roboflow upload frames (rebuild with scripts/prepare_roboflow_dataset.py)
 dataset/roboflow_upload/
+dataset/yolo_bim/
+runs/
+
+# Local YOLOv5 weights (train with scripts/train_yolov5_bim.py)
+models/yolov5_bim.pt
+models/yolov5*.pt
+/yolov5*.pt
+*.cache
 
 # Kotlin
 .kotlin/

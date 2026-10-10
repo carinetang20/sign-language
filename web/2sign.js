@@ -1247,6 +1247,10 @@
     }
 
     function onHands(landmarksList, labels) {
+        if (state.yoloSocket) {
+            if (landmarksList && landmarksList.length) state.lastHandAt = now();
+            return;
+        }
         var overlay = $('sbOverlay');
         if (!overlay) return;
         var ctx = overlay.getContext('2d');
@@ -2874,9 +2878,162 @@
     }
 
     function stopAllBimLive() {
+        stopYoloLive();
         stopBimLstmLive();
         stopBimCloudLive();
         stopBimMatchLive();
+    }
+
+    function yoloEnabled() {
+        var status = state.recognitionStatus;
+        return !!(status && status.yoloV5 && status.yoloV5.loaded);
+    }
+
+    function stopYoloLive() {
+        if (state.yoloTimer) {
+            clearInterval(state.yoloTimer);
+            state.yoloTimer = 0;
+        }
+        state.yoloBusy = false;
+        var ws = state.yoloSocket;
+        state.yoloSocket = null;
+        if (ws) {
+            try { ws.close(); } catch (err) { /* already closed */ }
+        }
+        clearYoloBoxes();
+    }
+
+    function clearYoloBoxes() {
+        var overlay = $('sbOverlay');
+        if (!overlay) return;
+        var ctx = overlay.getContext('2d');
+        overlay.width = overlay.clientWidth;
+        overlay.height = overlay.clientHeight;
+        ctx.clearRect(0, 0, overlay.width, overlay.height);
+    }
+
+    function drawYoloBoxes(boxes) {
+        var overlay = $('sbOverlay');
+        if (!overlay) return;
+        var ctx = overlay.getContext('2d');
+        overlay.width = overlay.clientWidth;
+        overlay.height = overlay.clientHeight;
+        ctx.clearRect(0, 0, overlay.width, overlay.height);
+        if (!boxes || !boxes.length) return;
+        boxes.forEach(function (box) {
+            var w = Math.max(8, (box.w || 0) * overlay.width);
+            var h = Math.max(8, (box.h || 0) * overlay.height);
+            var x = (1 - (box.x || 0) - (box.w || 0)) * overlay.width;
+            var y = (box.y || 0) * overlay.height;
+            ctx.strokeStyle = 'rgba(45, 212, 191, 0.95)';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(x, y, w, h);
+            var title = (box.label || box.sign || '') +
+                (box.confidence ? ('  ' + Math.round(box.confidence * 100) + '%') : '');
+            ctx.font = '700 15px Figtree, sans-serif';
+            var tw = ctx.measureText(title).width + 16;
+            ctx.fillStyle = 'rgba(2, 8, 12, 0.82)';
+            ctx.fillRect(x, Math.max(0, y - 26), tw, 24);
+            ctx.fillStyle = '#99f6e4';
+            ctx.fillText(title, x + 8, Math.max(16, y - 8));
+        });
+    }
+
+    function startYoloLive() {
+        var existing = state.yoloSocket;
+        if (existing && (existing.readyState === 0 || existing.readyState === 1)) return;
+        stopBimMatchLive();
+        stopBimCloudLive();
+        stopBimLstmLive();
+        state.bimGlossSequence = [];
+        state.bimSentence = '';
+        if ($('bimGlossChips')) {
+            $('bimGlossChips').textContent = 'Waiting for signs…';
+            $('bimGlossChips').classList.add('is-empty');
+        }
+        if ($('camHelp')) {
+            $('camHelp').textContent = 'Hold the sign in frame. YOLOv5 draws a box when it recognises it.';
+        }
+        var ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/api/yolo-detect');
+        state.yoloSocket = ws;
+        state.yoloBusy = false;
+        var canvas = document.createElement('canvas');
+        var ctx = canvas.getContext('2d');
+        var sentAt = 0;
+
+        function pump() {
+            if (ws.readyState !== 1) return;
+            var t = now();
+            if (state.yoloBusy && t - sentAt < 4000) return;
+            if (t - sentAt < 110) return;
+            var video = $('sbVideo');
+            if (document.body.getAttribute('data-page') !== 'translate' || !state.stream) return;
+            if (!video || video.readyState < 2 || !video.videoWidth) return;
+            var w = 640;
+            var h = Math.round(w * video.videoHeight / video.videoWidth);
+            if (canvas.width !== w || canvas.height !== h) {
+                canvas.width = w;
+                canvas.height = h;
+            }
+            ctx.drawImage(video, 0, 0, w, h);
+            var data = canvas.toDataURL('image/jpeg', 0.72).split(',')[1] || '';
+            if (!data) return;
+            sentAt = t;
+            state.yoloBusy = true;
+            try {
+                ws.send(JSON.stringify({ type: 'frame', data: data, t: Math.round(t) }));
+            } catch (err) {
+                state.yoloBusy = false;
+            }
+        }
+
+        ws.onopen = function () {
+            state.yoloTimer = setInterval(pump, 40);
+            pump();
+        };
+        ws.onmessage = function (event) {
+            var msg;
+            try { msg = JSON.parse(event.data); } catch (err) { return; }
+            if (!msg) return;
+            if (msg.type === 'error') {
+                state.yoloBusy = false;
+                if (state.recognitionStatus && state.recognitionStatus.yoloV5) {
+                    state.recognitionStatus.yoloV5.loaded = false;
+                }
+                stopYoloLive();
+                if (state.stream) startLiveSign(state.stream);
+                return;
+            }
+            if (msg.type !== 'prediction') return;
+            state.yoloBusy = false;
+            drawYoloBoxes(msg.boxes || []);
+            if (msg.smoothed && msg.smoothed.sign) {
+                commitBimMatch(msg.smoothed);
+                return;
+            }
+            if (msg.no_hands) {
+                if ($('camHelp') && !state.liveSentence) {
+                    $('camHelp').textContent = 'Show the sign clearly in the camera.';
+                }
+            } else if (msg.boxes && msg.boxes[0] && $('camHelp')) {
+                $('camHelp').textContent = 'Looking: ' + (msg.boxes[0].label || msg.boxes[0].sign) +
+                    ' — hold still until it locks.';
+            }
+        };
+        ws.onclose = function () {
+            if (state.yoloTimer) {
+                clearInterval(state.yoloTimer);
+                state.yoloTimer = 0;
+            }
+            if (state.yoloSocket !== ws) return;
+            state.yoloSocket = null;
+            state.yoloBusy = false;
+            if (state.stream && boot.mode === 'translate') {
+                setTimeout(function () {
+                    if (state.stream && !state.yoloSocket && yoloEnabled()) startYoloLive();
+                }, 1500);
+            }
+        };
     }
 
     function bimMatchEnabled() {
@@ -3380,6 +3537,10 @@
         if ((boot.dialect || 'BIM') !== 'ASL') {
             watchStaleTranslation();
             ensureBimBank();
+            if (yoloEnabled()) {
+                startYoloLive();
+                return;
+            }
             if (bimMatchEnabled()) {
                 startBimMatchLive();
                 return;

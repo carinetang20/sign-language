@@ -22,6 +22,7 @@ from routes.recognition import parse_upload, recognize, status as recognition_st
 from services.landmark_live import serve as serve_landmarks
 from services.bim_detect_live import serve as serve_bim_detect
 from services.bim_match_live import serve as serve_bim_match
+from services.yolo_live import serve as serve_yolo_detect
 from services import bim_lstm_service
 from services.signspeak_live import GUID, configured as signspeak_configured, relay as relay_signspeak
 
@@ -131,6 +132,9 @@ class SignBridgeHandler(SimpleHTTPRequestHandler):
         if parsed.path == "/api/bim-match":
             self.bim_match()
             return
+        if parsed.path == "/api/yolo-detect":
+            self.yolo_detect()
+            return
         if parsed.path == "/api/bim-lstm/status":
             self.send_json(200, bim_lstm_service.status())
             return
@@ -195,6 +199,15 @@ class SignBridgeHandler(SimpleHTTPRequestHandler):
             serve_bim_match(self.rfile, self.request.sendall)
         except Exception as exc:
             print("bim-match closed: " + type(exc).__name__)
+
+    def yolo_detect(self):
+        """Upgrade to a WebSocket for live YOLOv5 bounding-box translation."""
+        if not self.begin_websocket():
+            return
+        try:
+            serve_yolo_detect(self.rfile, self.request.sendall)
+        except Exception as exc:
+            print("yolo-detect closed: " + type(exc).__name__)
 
     def do_POST(self):
         parsed = urlparse(self.path)
