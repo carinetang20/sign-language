@@ -191,6 +191,40 @@ def public_status(settings=None):
         yolo_v5 = yolo_v5_service.status()
     except Exception:
         pass
+    rf_hand = {"loaded": False}
+    try:
+        from services import rf_hand_sign as rf_hand_service
+
+        rf_hand = rf_hand_service.status()
+    except Exception:
+        pass
+    cnn_hand = {"loaded": False}
+    try:
+        from services import cnn_hand_sign as cnn_hand_service
+
+        cnn_hand = cnn_hand_service.status()
+    except Exception:
+        pass
+    asl_alphabet = {"loaded": False}
+    try:
+        from services.asl_alphabet import load_asl_model
+
+        asl_model = load_asl_model()
+        asl_alphabet = {
+            "loaded": bool(asl_model.ready()),
+            "detail": None if asl_model.ready() else asl_model.error,
+            "sequence": getattr(asl_model, "sequence", 30),
+        }
+    except Exception:
+        pass
+    hand_fuse = {
+        "loaded": bool(rf_hand.get("loaded") or cnn_hand.get("loaded") or asl_alphabet.get("loaded")),
+        "socket": "/api/hand-detect",
+        "rf": bool(rf_hand.get("loaded")),
+        "cnn": bool(cnn_hand.get("loaded")),
+        "asl": bool(asl_alphabet.get("loaded")),
+        "alphabet": [chr(c) for c in range(ord("A"), ord("Z") + 1)],
+    }
     engine = "local"
     if yolo_v5.get("loaded"):
         engine = "yolov5"
@@ -198,8 +232,12 @@ def public_status(settings=None):
         engine = "demo"
     elif configured:
         engine = "roboflow"
+    elif hand_fuse.get("loaded"):
+        engine = "hand-fuse"
     elif bim_lstm.get("modelLoaded"):
         engine = "bim-lstm"
+    elif bim_match.get("loaded"):
+        engine = "bim-match"
     return {
         "success": True,
         "demoMode": settings["demo_mode"],
@@ -213,6 +251,10 @@ def public_status(settings=None):
         "bimLstm": bim_lstm,
         "bimMatch": bim_match,
         "yoloV5": yolo_v5,
+        "rfHand": rf_hand,
+        "cnnHand": cnn_hand,
+        "aslAlphabet": asl_alphabet,
+        "handFuse": hand_fuse,
         "vocabulary": [{"id": key, "label": label} for key, label in BIM_SIGNS.items()],
         "landmarks": _landmark_status(),
     }

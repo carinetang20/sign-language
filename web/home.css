@@ -1345,6 +1345,20 @@ body[data-page="practice"] .sb-score-tips { color: rgba(244, 255, 251, 0.86); }
 .sb-lang-menu.is-open .sb-lang-btn::after {
     transform: translateY(-50%) rotate(180deg);
 }
+.sb-lang-menu.is-bim-only .sb-lang-btn {
+    cursor: default;
+    padding-right: 16px;
+}
+.sb-lang-menu.is-bim-only .sb-lang-btn::after {
+    display: none;
+}
+.sb-lang-menu.is-bim-only .sb-lang-btn:hover,
+.sb-lang-menu.is-bim-only .sb-lang-btn:focus,
+.sb-lang-menu.is-bim-only .sb-lang-btn:focus-visible,
+.sb-lang-menu.is-bim-only .sb-lang-btn:active {
+    outline: none;
+    border-color: rgba(94, 234, 212, 0.45);
+}
 .sb-lang-list {
     position: fixed;
     z-index: 80;

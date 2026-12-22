@@ -32,16 +32,18 @@ PRESENT_W = 1.2
 
 STEP_PENALTY = 0.12
 STATIC_MOTION_W = 2.0
-SETTLE_GAP = 0.25
-SETTLE_MOTION = 0.2
-COMMIT_HOLD = 0.45
+SETTLE_GAP = 0.08
+SETTLE_MOTION = 0.36
+COMMIT_HOLD = 0.16
+COMMIT_HOLD_SWITCH = 0.06
 IDLE_AFTER = 1.8
 RECENT_END = 8
 MAX_QUERY = 56
-MIN_QUERY = 6
+MIN_QUERY = 4
 MAX_GAP_FILL = 0.45
 
-DEFAULTS = {"tau": 2.2, "ratio": 1.1}
+# Slightly looser so a changed handshape can outrank the previous lock.
+DEFAULTS = {"tau": 2.45, "ratio": 1.10}
 
 _SWAP = np.concatenate([np.arange(44, 88), np.arange(0, 44)])
 _NOSE = 0
@@ -278,6 +280,7 @@ class MatchSession(object):
         self.count = 0
         self.last_hand_at = -99.0
         self.ready_again = True
+        self.last_top = []
 
     def reset(self):
         self.frames.clear()
@@ -285,6 +288,7 @@ class MatchSession(object):
         self.last_commit = None
         self.window_start = -1.0
         self.ready_again = True
+        self.last_top = []
 
     def _query(self):
         rows = [(t, kp) for (t, kp) in self.frames if t >= self.window_start]
@@ -304,8 +308,12 @@ class MatchSession(object):
         elif t - self.last_hand_at > 0.8 and not self.ready_again:
             self.ready_again = True
             self.pending = None
-        result = {"no_hands": not has_hands, "top": [], "commit": None}
+        # Keep the previous ranking on skipped frames so the UI can keep showing
+        # a live guess instead of flickering blank every other frame.
+        result = {"no_hands": not has_hands, "top": list(self.last_top), "commit": None}
         if t - self.last_hand_at > IDLE_AFTER:
+            self.last_top = []
+            result["top"] = []
             return result
         if self.count % 2:
             return result
@@ -313,11 +321,19 @@ class MatchSession(object):
         if len(query) < MIN_QUERY:
             return result
         ranked = self.bank.rank(query, top=4)
+        self.last_top = ranked
         result["top"] = ranked
         if len(ranked) < 2:
             return result
         (best_id, best), (_second_id, second) = ranked[0], ranked[1]
-        confident = best <= self.bank.tau and (second / max(best, 1e-6)) >= self.bank.ratio
+        switching = self.last_commit is not None and best_id != self.last_commit
+        # Drop stale frames from the previous sign so the new handshape can win.
+        if switching:
+            self.ready_again = True
+            self.window_start = max(self.window_start, t - 0.25)
+        tau = self.bank.tau * (1.12 if switching else 1.0)
+        ratio = max(1.05, self.bank.ratio * (0.92 if switching else 1.0))
+        confident = best <= tau and (second / max(best, 1e-6)) >= ratio
         settled = (t - self.last_hand_at >= SETTLE_GAP) or _tail_motion(query, 4) < SETTLE_MOTION
         if not (confident and settled):
             self.pending = None
@@ -325,21 +341,28 @@ class MatchSession(object):
         if self.pending is None or self.pending[0] != best_id:
             self.pending = (best_id, t)
             return result
-        if t - self.pending[1] < COMMIT_HOLD:
+        hold_needed = COMMIT_HOLD_SWITCH if switching or self.last_commit is None else COMMIT_HOLD
+        if t - self.pending[1] < hold_needed:
             return result
-        repeat = best_id == self.last_commit and (not self.ready_again and t - self.last_commit_at < 2.5)
+        # Same-sign spam only; a new sign always replaces the previous lock.
+        repeat = (not switching) and (self.last_commit == best_id) and (t - self.last_commit_at < 1.0)
         if repeat:
+            return result
+        conf = confidence_from(best, second, tau)
+        if conf < (0.42 if switching else 0.48):
+            self.pending = None
             return result
         self.last_commit = best_id
         self.last_commit_at = t
         self.ready_again = False
+        # Fresh window after lock so the next changed sign is not mixed with this one.
         self.window_start = t
         self.pending = None
         result["commit"] = {
             "id": best_id,
             "distance": best,
             "second": second,
-            "confidence": confidence_from(best, second, self.bank.tau),
+            "confidence": conf,
         }
         return result
 

@@ -35,6 +35,7 @@
             var letter = /^letter\s+(.+)$/i.exec(String(name).trim());
             if (letter) add(letter[1]);
         });
+        (word && word.keys || []).forEach(add);
         return out;
     }
 

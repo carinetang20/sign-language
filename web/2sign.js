@@ -197,15 +197,20 @@
         { id: 'all', label: 'All' },
         { id: 'start', label: 'Start' },
         { id: 'daily', label: 'Daily life' },
+        { id: 'phrases', label: 'Phrases' },
         { id: 'places', label: 'Places' },
         { id: 'people', label: 'People' },
         { id: 'safety', label: 'Safety' },
         { id: 'emergency', label: 'Emergency' },
         { id: 'sport', label: 'Sport' },
-        { id: 'community', label: 'Community' }
+        { id: 'community', label: 'Community' },
+        { id: 'basics', label: 'Basics' }
     ];
 
     var BIM_SIGNS = (window.SB_VOCAB && window.SB_VOCAB.signs) || [];
+    var BIM_ILLUSTRATED = (window.SB_VOCAB && window.SB_VOCAB.illustrated) || [];
+    var learnPhraseTimer = 0;
+
     function filmedWord(id) {
         var sign = null;
         BIM_SIGNS.forEach(function (item) { if (item.id === id) sign = item; });
@@ -214,13 +219,65 @@
             id: sign.id,
             label: sign.label,
             ms: sign.ms || '',
+            keys: sign.keys || [],
             speak: sign.label,
             video: sign.src,
+            kind: 'film',
             note: 'Watch the person signing, then copy the movement.'
         };
     }
+    function illustratedWord(id) {
+        var item = null;
+        BIM_ILLUSTRATED.forEach(function (entry) { if (entry.id === id) item = entry; });
+        if (!item) return null;
+        return {
+            id: item.id,
+            label: item.label,
+            ms: item.ms || '',
+            keys: item.keys || [],
+            speak: item.label,
+            video: '',
+            kind: 'illustrated',
+            note: 'Illustrated BIM motion — copy the movement, then type the meaning.'
+        };
+    }
+    function learnWord(id) {
+        return filmedWord(id) || illustratedWord(id);
+    }
     function filmedWords(ids) {
         return ids.map(filmedWord).filter(Boolean);
+    }
+    function learnWords(ids) {
+        return ids.map(learnWord).filter(Boolean);
+    }
+    function learnPhraseFrom(phrase) {
+        if (!phrase || !phrase.label || !phrase.sequence || !phrase.sequence.length) return null;
+        var steps = phrase.sequence.map(learnWord);
+        if (steps.some(function (step) { return !step; })) return null;
+        return {
+            id: 'PHRASE_' + String(phrase.label).toUpperCase().replace(/[^A-Z0-9]+/g, '_'),
+            label: phrase.label,
+            ms: phrase.ms || '',
+            keys: phrase.keys || [],
+            speak: phrase.label,
+            video: '',
+            sequence: phrase.sequence.slice(),
+            kind: 'phrase',
+            note: 'Watch the full phrase, then type what it means.'
+        };
+    }
+    function learnPhrasesByLabel(labels) {
+        var catalog = (window.SB_VOCAB && window.SB_VOCAB.typePhrases) || [];
+        var out = [];
+        labels.forEach(function (label) {
+            var hit = null;
+            catalog.forEach(function (phrase) {
+                if (phrase.label === label) hit = phrase;
+            });
+            var item = learnPhraseFrom(hit);
+            if (item) out.push(item);
+        });
+        return out;
     }
     function emergencyLearnIds() {
         var items = (window.SB_VOCAB && window.SB_VOCAB.emergency) || [];
@@ -237,16 +294,69 @@
             type: 'start',
             label: 'Start here',
             image: 'images/learn/learn-start.jpg',
-            blurb: 'Five essential BIM signs to begin with.',
-            words: filmedWords(['I_BIM', 'YOU_BIM', 'THANK_YOU', 'MOTHER', 'FATHER'])
+            blurb: 'Core BIM words for your first conversations.',
+            words: learnWords([
+                'HELLO', 'I_BIM', 'YOU_BIM', 'THANK_YOU', 'PLEASE', 'YES', 'NO',
+                'SORRY', 'HELP', 'MOTHER', 'FATHER', 'FRIEND'
+            ])
         },
         {
             id: 'greetings',
             type: 'daily',
             label: 'Greetings & celebrations',
             image: 'images/learn/learn-greetings.jpg',
-            blurb: 'Warm openings and festive signs.',
-            words: filmedWords(['THANK_YOU', 'MORNING', 'HARI_RAYA', 'SELAMAT_HARI_RAYA', 'MERDEKA'])
+            blurb: 'Hello, goodbye, and festive openings.',
+            words: learnWords([
+                'HELLO', 'GOODBYE', 'WELCOME', 'THANK_YOU', 'MORNING', 'AFTERNOON', 'NIGHT',
+                'HARI_RAYA', 'SELAMAT_HARI_RAYA', 'MERDEKA'
+            ])
+        },
+        {
+            id: 'phrases',
+            type: 'phrases',
+            label: 'Everyday phrases',
+            image: 'images/learn/learn-questions.jpg',
+            blurb: 'Useful multi-sign phrases for real conversations.',
+            words: learnPhrasesByLabel([
+                'Good morning',
+                'I miss you',
+                'Thank you, Mother',
+                'Thank you, Father',
+                'Call me',
+                'Look at me',
+                'Water please',
+                'I go to school',
+                'Go to hospital',
+                'I want water',
+                'I want food',
+                'I am hungry',
+                'I am thirsty',
+                'I am tired',
+                'I am sick',
+                'I am happy',
+                'I am sorry',
+                'Please help me',
+                'I need help',
+                'Where is the toilet',
+                'Where is the hospital',
+                'What is your name',
+                'My name is',
+                'I love you',
+                'See you later',
+                'See you tomorrow',
+                'Come here',
+                'Wait for me',
+                'I understand',
+                'I do not understand',
+                'Please repeat',
+                'How much is this',
+                'I need a doctor',
+                'Call the police',
+                'Welcome home',
+                'Good night',
+                'Go home',
+                'Hello, how are you'
+            ])
         },
         {
             id: 'people',
@@ -254,23 +364,66 @@
             label: 'Family & people',
             image: 'images/learn/learn-people.jpg',
             blurb: 'Talk about yourself and the people around you.',
-            words: filmedWords(['I_BIM', 'YOU_BIM', 'FAMILY', 'MOTHER', 'FATHER', 'DIA', 'KAMI', 'KITA', 'THEY', 'PEOPLE'])
+            words: learnWords([
+                'I_BIM', 'YOU_BIM', 'FAMILY', 'MOTHER', 'FATHER', 'BROTHER', 'SISTER', 'CHILD', 'BABY',
+                'FRIEND', 'MAN', 'WOMAN', 'TEACHER', 'STUDENT', 'DIA', 'KAMI', 'KITA', 'THEY', 'PEOPLE'
+            ])
         },
         {
             id: 'needs',
             type: 'daily',
             label: 'Daily needs',
             image: 'images/learn/learn-needs.jpg',
-            blurb: 'Everyday words for home and campus life.',
-            words: filmedWords(['WATER', 'PHONE', 'HOME', 'BOOK', 'ONION', 'PLANT', 'MORNING'])
+            blurb: 'Home, food, money, and everyday requests.',
+            words: learnWords([
+                'WATER', 'FOOD', 'DRINK', 'COFFEE', 'TEA', 'RICE', 'BREAD', 'PHONE', 'HOME', 'BOOK',
+                'MONEY', 'BATHROOM', 'WANT', 'SLEEP', 'ONION', 'PLANT', 'MORNING'
+            ])
+        },
+        {
+            id: 'questions',
+            type: 'daily',
+            label: 'Questions & replies',
+            image: 'images/learn/learn-questions.jpg',
+            blurb: 'Ask, answer, and keep a conversation going.',
+            words: learnWords([
+                'WHAT', 'WHERE', 'HOW', 'HOW_MUCH', 'YES', 'NO', 'OK', 'PLEASE', 'SORRY',
+                'REPEAT', 'UNDERSTAND', 'KNOW', 'ASK', 'ANSWER', 'NAME'
+            ])
+        },
+        {
+            id: 'feelings',
+            type: 'daily',
+            label: 'Feelings & body',
+            image: 'images/learn/learn-feelings.jpg',
+            blurb: 'How you feel and basic body words.',
+            words: learnWords([
+                'HAPPY', 'SAD', 'ANGRY', 'SCARED', 'TIRED', 'HUNGRY', 'THIRSTY', 'SICK',
+                'LOVE', 'ILY', 'EYE', 'EAR', 'TONGUE', 'HOT', 'COLD'
+            ])
+        },
+        {
+            id: 'actions',
+            type: 'daily',
+            label: 'Actions',
+            image: 'images/learn/learn-help.jpg',
+            blurb: 'Common verbs for moving and doing.',
+            words: learnWords([
+                'COME', 'GO', 'WAIT', 'STOP', 'LOOK', 'HELP', 'WANT', 'OPEN', 'CLOSE',
+                'START', 'FINISHED', 'READ', 'WRITE', 'SPEAK', 'LISTEN', 'PULL', 'PUSH'
+            ])
         },
         {
             id: 'campus',
             type: 'places',
             label: 'Campus & places',
             image: 'images/learn/learn-school.jpg',
-            blurb: 'School, hospital, and public places you visit.',
-            words: filmedWords(['SCHOOL', 'HOSPITAL', 'HALL', 'COURT', 'MUSEUM', 'EDUCATION', 'SCIENCE', 'BOOK', 'MEETING'])
+            blurb: 'School, shops, and public places you visit.',
+            words: learnWords([
+                'SCHOOL', 'HOSPITAL', 'LIBRARY', 'HALL', 'COURT', 'MUSEUM', 'SHOP', 'MARKET',
+                'BANK', 'STATION', 'AIRPORT', 'HOTEL', 'MOSQUE', 'WORK', 'EDUCATION', 'SCIENCE',
+                'BOOK', 'MEETING'
+            ])
         },
         {
             id: 'malaysia',
@@ -289,8 +442,11 @@
             type: 'daily',
             label: 'Getting around',
             image: 'images/learn/learn-transport.jpg',
-            blurb: 'Travel and movement signs.',
-            words: filmedWords(['CAR', 'PLANE', 'LOOK', 'PULL', 'PUSH', 'MISS'])
+            blurb: 'Travel, direction, and movement signs.',
+            words: learnWords([
+                'CAR', 'PLANE', 'AIRPORT', 'STATION', 'LOOK', 'LEFT', 'RIGHT', 'NEAR', 'FAR',
+                'HERE', 'THERE', 'PULL', 'PUSH', 'MISS'
+            ])
         },
         {
             id: 'body',
@@ -298,15 +454,28 @@
             label: 'Body & health',
             image: 'images/learn/learn-help.jpg',
             blurb: 'Body parts and medical signs for clear help.',
-            words: filmedWords(['EYE', 'EAR', 'TONGUE', 'HOSPITAL', 'INJECTION'])
+            words: learnWords([
+                'EYE', 'EAR', 'TONGUE', 'HOSPITAL', 'INJECTION', 'DOCTOR', 'SICK', 'HELP',
+                'CAREFUL', 'DANGEROUS', 'EMERGENCY', 'POLICE'
+            ])
         },
         {
             id: 'emergency',
             type: 'emergency',
             label: 'Urgent phrases',
             image: 'images/learn/learn-urgent.jpg',
-            blurb: 'All filmed urgent phrases for serious situations.',
-            words: filmedWords(emergencyLearnIds())
+            blurb: 'Urgent filmed signs and help phrases.',
+            words: learnWords(emergencyLearnIds().concat([
+                'HELP', 'EMERGENCY', 'POLICE', 'DOCTOR', 'CAREFUL', 'DANGEROUS'
+            ])).concat(learnPhrasesByLabel([
+                'Please help me',
+                'I need help',
+                'I need a doctor',
+                'Call the police',
+                'Fire emergency',
+                'Flood emergency',
+                'Go to hospital'
+            ]))
         },
         {
             id: 'sport',
@@ -322,15 +491,41 @@
             label: 'Faith & community',
             image: 'images/learn/learn-community.jpg',
             blurb: 'Faith, public life, and community words.',
-            words: filmedWords(['HAJI', 'UMRAH', 'QURAN', 'GOVERNMENT', 'MEETING', 'KING', 'AGONG', 'DATUK', 'YEAR'])
+            words: learnWords([
+                'HAJI', 'UMRAH', 'QURAN', 'MOSQUE', 'GOVERNMENT', 'MEETING', 'KING', 'AGONG', 'DATUK', 'YEAR'
+            ])
         },
         {
             id: 'time',
             type: 'daily',
-            label: 'Time of day',
+            label: 'Time',
             image: 'images/learn/learn-time.jpg',
             blurb: 'When something happens.',
-            words: filmedWords(['MORNING', 'YEAR'])
+            words: learnWords([
+                'TIME', 'NOW', 'TODAY', 'TOMORROW', 'YESTERDAY', 'LATER', 'MORNING', 'AFTERNOON',
+                'NIGHT', 'WEEK', 'MONTH', 'YEAR', 'HOUR'
+            ])
+        },
+        {
+            id: 'numbers',
+            type: 'basics',
+            label: 'Numbers 1–10',
+            image: 'images/learn/learn-numbers.jpg',
+            blurb: 'Count from one to ten.',
+            words: learnWords(['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN', 'EIGHT', 'NINE', 'TEN'])
+        },
+        {
+            id: 'alphabet',
+            type: 'basics',
+            label: 'Alphabet A–Z',
+            image: 'images/learn/asl-alphabet.png',
+            blurb: 'ASL fingerspelling A–Z — including motion letters J and Z.',
+            words: learnWords([
+                'LETTER_A', 'LETTER_B', 'LETTER_C', 'LETTER_D', 'LETTER_E', 'LETTER_F', 'LETTER_G',
+                'LETTER_H', 'LETTER_I', 'LETTER_J', 'LETTER_K', 'LETTER_L', 'LETTER_M', 'LETTER_N',
+                'LETTER_O', 'LETTER_P', 'LETTER_Q', 'LETTER_R', 'LETTER_S', 'LETTER_T', 'LETTER_U',
+                'LETTER_V', 'LETTER_W', 'LETTER_X', 'LETTER_Y', 'LETTER_Z'
+            ])
         }
     );
 
@@ -2136,8 +2331,8 @@
     }
 
     function bimMatchIsClear(percent, second, loaded) {
-        // Strong enough to show, without blocking almost every real sign.
-        return loaded >= 8 && percent >= 68 && (percent - second) >= 8;
+        // Locked translations need a clear lead over the runner-up.
+        return loaded >= 8 && percent >= 62 && (percent - second) >= 8;
     }
 
     function rememberBimBank() {
@@ -2231,12 +2426,16 @@
         state.bimLatched = { id: sign.id, percent: Math.round(confidence * 100) };
         state.liveSentence = bimLine(sign);
         rememberRecentSigns();
+        // Feed the same gloss/sentence path used by the live matcher.
+        if (!commitBimGloss(sign.id, confidence)) {
+            writeTranslateText(state.liveSentence || bimLine(sign), false);
+            if (state.ttsOn && !sameAsLast) speak(state.liveSentence || sign.label);
+        }
         renderSentence();
         setGuess(sign.label, 'Confidence ' + Math.round(confidence * 100) + '%', confidence);
         paintConfidence(confidence, []);
         setAiStatus('recognised', 'Recognised');
         showSignCorrection(sign, confidence);
-        if (state.ttsOn && !sameAsLast) speak(state.liveSentence || sign.label);
     }
 
     function packLiveHands(landmarksList) {
@@ -2284,7 +2483,7 @@
             step = Math.sqrt(hx * hx + hy * hy);
         }
         // A clear new movement starts the next word.
-        if (state.signLocked && step > 0.03) {
+        if (state.signLocked && step > 0.014) {
             clearBimSignLock();
             state.signSequence = [];
             state.gestureMoved = true;
@@ -2295,9 +2494,25 @@
             prev = null;
         }
         if (state.signLocked) {
-            setAiStatus('recognised', 'Recognised. Sign the next word.');
-            setGuess(state.signLockedLabel || '—', 'Move into the next sign', state.signLockedScore || 0);
-            return;
+            // Still rank live so a changed handshape can unlock without a big swipe.
+            if (state.bimBankReady && state.signSequence && state.signSequence.length >= 6) {
+                var peek = rankBimWindow(state.signSequence);
+                var peekBest = peek.matches && peek.matches[0];
+                if (peekBest && peekBest.id && peekBest.id !== state.signLocked && peekBest.confidence >= 0.48) {
+                    clearBimSignLock();
+                    paintLiveTranslation(peekBest.sign.id || peekBest.id, peekBest.sign.label || peekBest.label, peekBest.confidence, true);
+                    setAiStatus('detecting', 'Looking…');
+                    // Fall through and keep collecting the new sign.
+                } else {
+                    setAiStatus('recognised', 'Recognised. Sign the next word.');
+                    setGuess(state.signLockedLabel || '—', 'Move into the next sign', state.signLockedScore || 0);
+                    return;
+                }
+            } else {
+                setAiStatus('recognised', 'Recognised. Sign the next word.');
+                setGuess(state.signLockedLabel || '—', 'Move into the next sign', state.signLockedScore || 0);
+                return;
+            }
         }
         if (step > 0.018) state.gestureCooldown = 0;
         if (state.gestureCooldown && now() < state.gestureCooldown && step < 0.018) return;
@@ -2315,23 +2530,33 @@
         } else {
             state.stillSamples = (state.stillSamples || 0) + 1;
         }
-        var finished = (state.gestureMoved && state.stillSamples >= 5 && state.signSequence.length >= 10)
-            || (!state.gestureMoved && state.stillSamples >= 10 && state.signSequence.length >= 10)
+        var finished = (state.gestureMoved && state.stillSamples >= 6 && state.signSequence.length >= 12)
+            || (!state.gestureMoved && state.stillSamples >= 10 && state.signSequence.length >= 12)
             || (state.gestureMoved && state.signSequence.length >= 40);
-        if (!finished) {
-            setAiStatus('detecting', state.gestureMoved ? 'Sign the word, then hold still' : 'Detecting');
-            setGuess('—', state.gestureMoved ? 'Sign the word, then hold still' : 'Show a supported BIM sign', 0);
-            return;
-        }
         if (!state.bimBankReady) {
             setAiStatus('processing', 'Reading verified BIM films…');
             ensureBimBank();
             return;
         }
+        var rankedLive = rankBimWindow(state.signSequence);
+        var liveBest = rankedLive.matches && rankedLive.matches[0];
+        var liveSecond = rankedLive.matches && rankedLive.matches[1];
+        var liveLead = liveBest && liveSecond ? (liveBest.confidence - liveSecond.confidence) : 1;
+        if (!finished) {
+            // Soft preview only when the lead over #2 is already clear.
+            if (liveBest && liveBest.confidence >= 0.50 && liveLead >= 0.08) {
+                paintLiveTranslation(liveBest.sign.id || liveBest.id, liveBest.sign.label || liveBest.label, liveBest.confidence, true);
+                setAiStatus('detecting', 'Looking…');
+            } else {
+                setAiStatus('detecting', state.gestureMoved ? 'Sign the word, then hold still' : 'Detecting');
+                setGuess('—', state.gestureMoved ? 'Sign the word, then hold still' : 'Show a supported BIM sign', 0);
+            }
+            return;
+        }
         setAiStatus('processing', 'Processing the sequence');
-        var ranked = rankBimWindow(state.signSequence);
-        var best = ranked.matches[0];
-        var second = ranked.matches[1];
+        var ranked = rankedLive;
+        var best = liveBest;
+        var second = liveSecond;
         if (!best || !ranked.loaded) {
             setAiStatus('processing', 'Reading verified BIM films…');
             setGuess('—', 'Reference films are still loading', 0);
@@ -2342,7 +2567,12 @@
         if (!bimMatchIsClear(percent, secondPct, ranked.loaded) || best.confidence < limits.low) {
             finishGestureAttempt();
             setAiStatus('miss', 'Not sure yet');
-            setGuess('—', 'Not clear enough. Sign again, then hold still.', best.confidence);
+            if (best.confidence >= 0.48 && liveLead >= 0.06) {
+                paintLiveTranslation(best.sign.id || best.id, best.sign.label || best.label, best.confidence, true);
+                setGuess(best.sign.label || best.label || '—', 'Hold still a little longer', best.confidence);
+            } else {
+                setGuess('—', 'Not clear enough. Sign again, then hold still.', best.confidence);
+            }
             paintConfidence(best.confidence, []);
             return;
         }
@@ -2882,6 +3112,393 @@
         stopBimLstmLive();
         stopBimCloudLive();
         stopBimMatchLive();
+        stopHandFuseLive();
+        stopRfHandLive();
+        stopCnnHandLive();
+    }
+
+    function handFuseEnabled() {
+        var status = state.recognitionStatus;
+        return !!(status && status.handFuse && status.handFuse.loaded);
+    }
+
+    function stopHandFuseLive() {
+        if (state.handFuseTimer) {
+            clearInterval(state.handFuseTimer);
+            state.handFuseTimer = 0;
+        }
+        state.handFuseBusy = false;
+        var ws = state.handFuseSocket;
+        state.handFuseSocket = null;
+        if (ws) {
+            try { ws.close(); } catch (err) { /* already closed */ }
+        }
+    }
+
+    function startHandFuseLive() {
+        // Fused RF + CNN with confidence + majority vote for stable letters.
+        if (!handFuseEnabled() || !state.stream || boot.mode !== 'translate') return;
+        var existing = state.handFuseSocket;
+        if (existing && (existing.readyState === 0 || existing.readyState === 1)) return;
+
+        stopBimMatchLive();
+        stopBimCloudLive();
+        stopBimLstmLive();
+        stopRfHandLive();
+        stopCnnHandLive();
+        if ($('camHelp')) {
+            $('camHelp').textContent =
+                'ASL A–Z fingerspelling: hold a letter still (draw J and Z in the air). Text locks when the vote is stable.';
+        }
+
+        var ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/api/hand-detect');
+        state.handFuseSocket = ws;
+        state.handFuseBusy = false;
+        var canvas = document.createElement('canvas');
+        var ctx = canvas.getContext('2d');
+        var sentAt = 0;
+
+        function pump() {
+            if (ws.readyState !== 1) return;
+            var t = now();
+            if (state.handFuseBusy && t - sentAt < 1800) return;
+            if (t - sentAt < 45) return;
+            var video = $('sbVideo');
+            if (document.body.getAttribute('data-page') !== 'translate' || !state.stream) return;
+            if (!video || video.readyState < 2 || !video.videoWidth) return;
+            var w = 640;
+            var h = Math.round(w * video.videoHeight / video.videoWidth);
+            if (canvas.width !== w || canvas.height !== h) {
+                canvas.width = w;
+                canvas.height = h;
+            }
+            state.rfFrameWidth = w;
+            state.rfFrameHeight = h;
+            ctx.drawImage(video, 0, 0, w, h);
+            var data = canvas.toDataURL('image/jpeg', 0.9).split(',')[1] || '';
+            if (!data) return;
+            sentAt = t;
+            state.handFuseBusy = true;
+            try {
+                ws.send(JSON.stringify({ type: 'frame', data: data, t: Math.round(t) }));
+            } catch (err) {
+                state.handFuseBusy = false;
+            }
+        }
+
+        ws.onopen = function () {
+            state.handFuseTimer = setInterval(pump, 40);
+            pump();
+        };
+        ws.onmessage = function (event) {
+            var msg;
+            try { msg = JSON.parse(event.data); } catch (err) { return; }
+            if (!msg) return;
+            if (msg.type === 'error') {
+                state.handFuseBusy = false;
+                if (state.recognitionStatus && state.recognitionStatus.handFuse) {
+                    state.recognitionStatus.handFuse.loaded = false;
+                }
+                stopHandFuseLive();
+                if (rfHandEnabled()) startRfHandLive();
+                else if (cnnHandEnabled()) startCnnHandLive();
+                return;
+            }
+            if (msg.type !== 'prediction') return;
+            state.handFuseBusy = false;
+            if (msg.no_hands || !msg.smoothed || !msg.smoothed.sign) {
+                drawRfTutorialOverlay(msg.no_hands ? null : msg.box, '');
+                return;
+            }
+            var letter = String(msg.smoothed.sign || '').trim().toUpperCase();
+            var conf = typeof msg.smoothed.confidence === 'number' ? msg.smoothed.confidence : 1;
+            if (!letter) return;
+            drawRfTutorialOverlay(msg.box, letter);
+            paintLiveTranslation(letter, letter, conf, false);
+            setMatchHelp(letter);
+            setAiStatus('recognised', letter);
+            setGuess(letter, Math.round(conf * 100) + '%', conf);
+        };
+        ws.onclose = function () {
+            if (state.handFuseTimer) {
+                clearInterval(state.handFuseTimer);
+                state.handFuseTimer = 0;
+            }
+            if (state.handFuseSocket !== ws) return;
+            state.handFuseSocket = null;
+            state.handFuseBusy = false;
+            if (state.stream && boot.mode === 'translate' && handFuseEnabled()) {
+                setTimeout(function () {
+                    if (state.stream && !state.handFuseSocket && handFuseEnabled()) startHandFuseLive();
+                }, 1200);
+            }
+        };
+    }
+
+    function cnnHandEnabled() {
+        var status = state.recognitionStatus;
+        return !!(status && status.cnnHand && status.cnnHand.loaded);
+    }
+
+    function stopCnnHandLive() {
+        if (state.cnnHandTimer) {
+            clearInterval(state.cnnHandTimer);
+            state.cnnHandTimer = 0;
+        }
+        state.cnnHandBusy = false;
+        var ws = state.cnnHandSocket;
+        state.cnnHandSocket = null;
+        if (ws) {
+            try { ws.close(); } catch (err) { /* already closed */ }
+        }
+    }
+
+    function startCnnHandLive() {
+        // Video path: MediaPipe crop hand → Keras CNN → letter every frame.
+        // https://youtu.be/ccNBdV9ppuA
+        if (!cnnHandEnabled() || !state.stream || boot.mode !== 'translate') return;
+        var existing = state.cnnHandSocket;
+        if (existing && (existing.readyState === 0 || existing.readyState === 1)) return;
+
+        stopBimMatchLive();
+        stopBimCloudLive();
+        stopBimLstmLive();
+        stopHandFuseLive();
+        stopRfHandLive();
+        if ($('camHelp')) {
+            $('camHelp').textContent =
+                'CNN detector on: show one hand. Hold still until the letter locks in.';
+        }
+
+        var ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/api/cnn-detect');
+        state.cnnHandSocket = ws;
+        state.cnnHandBusy = false;
+        var canvas = document.createElement('canvas');
+        var ctx = canvas.getContext('2d');
+        var sentAt = 0;
+
+        function pump() {
+            if (ws.readyState !== 1) return;
+            var t = now();
+            if (state.cnnHandBusy && t - sentAt < 1800) return;
+            if (t - sentAt < 50) return;
+            var video = $('sbVideo');
+            if (document.body.getAttribute('data-page') !== 'translate' || !state.stream) return;
+            if (!video || video.readyState < 2 || !video.videoWidth) return;
+            var w = 640;
+            var h = Math.round(w * video.videoHeight / video.videoWidth);
+            if (canvas.width !== w || canvas.height !== h) {
+                canvas.width = w;
+                canvas.height = h;
+            }
+            state.rfFrameWidth = w;
+            state.rfFrameHeight = h;
+            ctx.drawImage(video, 0, 0, w, h);
+            var data = canvas.toDataURL('image/jpeg', 0.85).split(',')[1] || '';
+            if (!data) return;
+            sentAt = t;
+            state.cnnHandBusy = true;
+            try {
+                ws.send(JSON.stringify({ type: 'frame', data: data, t: Math.round(t) }));
+            } catch (err) {
+                state.cnnHandBusy = false;
+            }
+        }
+
+        ws.onopen = function () {
+            state.cnnHandTimer = setInterval(pump, 45);
+            pump();
+        };
+        ws.onmessage = function (event) {
+            var msg;
+            try { msg = JSON.parse(event.data); } catch (err) { return; }
+            if (!msg) return;
+            if (msg.type === 'error') {
+                state.cnnHandBusy = false;
+                if (state.recognitionStatus && state.recognitionStatus.cnnHand) {
+                    state.recognitionStatus.cnnHand.loaded = false;
+                }
+                stopCnnHandLive();
+                if (rfHandEnabled()) startRfHandLive();
+                return;
+            }
+            if (msg.type !== 'prediction') return;
+            state.cnnHandBusy = false;
+            if (msg.no_hands || !msg.smoothed || !msg.smoothed.sign) {
+                drawRfTutorialOverlay(null, '');
+                return;
+            }
+            var letter = String(msg.smoothed.sign || '').trim().toUpperCase();
+            var conf = typeof msg.smoothed.confidence === 'number' ? msg.smoothed.confidence : 1;
+            if (!letter) return;
+            drawRfTutorialOverlay(msg.box, letter);
+            paintLiveTranslation(letter, letter, conf, false);
+            setMatchHelp(letter);
+            setAiStatus('recognised', letter);
+            setGuess(letter, Math.round(conf * 100) + '%', conf);
+        };
+        ws.onclose = function () {
+            if (state.cnnHandTimer) {
+                clearInterval(state.cnnHandTimer);
+                state.cnnHandTimer = 0;
+            }
+            if (state.cnnHandSocket !== ws) return;
+            state.cnnHandSocket = null;
+            state.cnnHandBusy = false;
+            if (state.stream && boot.mode === 'translate' && cnnHandEnabled()) {
+                setTimeout(function () {
+                    if (state.stream && !state.cnnHandSocket && cnnHandEnabled()) startCnnHandLive();
+                }, 1200);
+            }
+        };
+    }
+
+    function rfHandEnabled() {
+        var status = state.recognitionStatus;
+        return !!(status && status.rfHand && status.rfHand.loaded);
+    }
+
+    function stopRfHandLive() {
+        if (state.rfHandTimer) {
+            clearInterval(state.rfHandTimer);
+            state.rfHandTimer = 0;
+        }
+        state.rfHandBusy = false;
+        state.rfHandStreak = null;
+        var ws = state.rfHandSocket;
+        state.rfHandSocket = null;
+        if (ws) {
+            try { ws.close(); } catch (err) { /* already closed */ }
+        }
+    }
+
+    function drawRfTutorialOverlay(box, label) {
+        var overlay = $('sbOverlay');
+        var video = $('sbVideo');
+        if (!overlay || !video) return;
+        var width = overlay.clientWidth || video.clientWidth || 640;
+        var height = overlay.clientHeight || video.clientHeight || 480;
+        overlay.width = width;
+        overlay.height = height;
+        var ctx = overlay.getContext('2d');
+        ctx.clearRect(0, 0, width, height);
+        if (!box) return;
+        // Server box is in the sent JPEG pixel space; map into the on-screen overlay.
+        var srcW = state.rfFrameWidth || width;
+        var srcH = state.rfFrameHeight || height;
+        var x1 = Math.round((box.x1 / srcW) * width);
+        var y1 = Math.round((box.y1 / srcH) * height);
+        var x2 = Math.round((box.x2 / srcW) * width);
+        var y2 = Math.round((box.y2 / srcH) * height);
+        ctx.strokeStyle = '#000';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(x1, y1, Math.max(8, x2 - x1), Math.max(8, y2 - y1));
+        if (label) {
+            ctx.fillStyle = '#000';
+            ctx.font = '700 28px Figtree, sans-serif';
+            ctx.fillText(String(label), x1, Math.max(28, y1 - 10));
+        }
+    }
+
+    function startRfHandLive() {
+        // Exact YouTube tutorial live path: MediaPipe landmarks → Random Forest → label every frame.
+        if (!rfHandEnabled() || !state.stream || boot.mode !== 'translate') return;
+        var existing = state.rfHandSocket;
+        if (existing && (existing.readyState === 0 || existing.readyState === 1)) return;
+
+        stopBimMatchLive();
+        stopBimCloudLive();
+        stopBimLstmLive();
+        stopHandFuseLive();
+        stopCnnHandLive();
+        if ($('camHelp')) {
+            $('camHelp').textContent =
+                'Tutorial detector on: show one hand. Hold still until the letter locks in.';
+        }
+
+        var ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/api/rf-detect');
+        state.rfHandSocket = ws;
+        state.rfHandBusy = false;
+        state.rfHandStreak = null;
+        var canvas = document.createElement('canvas');
+        var ctx = canvas.getContext('2d');
+        var sentAt = 0;
+
+        function pump() {
+            if (ws.readyState !== 1) return;
+            var t = now();
+            // Tutorial loops every frame; keep this near real-time.
+            if (state.rfHandBusy && t - sentAt < 1500) return;
+            if (t - sentAt < 40) return;
+            var video = $('sbVideo');
+            if (document.body.getAttribute('data-page') !== 'translate' || !state.stream) return;
+            if (!video || video.readyState < 2 || !video.videoWidth) return;
+            var w = 640;
+            var h = Math.round(w * video.videoHeight / video.videoWidth);
+            if (canvas.width !== w || canvas.height !== h) {
+                canvas.width = w;
+                canvas.height = h;
+            }
+            state.rfFrameWidth = w;
+            state.rfFrameHeight = h;
+            ctx.drawImage(video, 0, 0, w, h);
+            var data = canvas.toDataURL('image/jpeg', 0.85).split(',')[1] || '';
+            if (!data) return;
+            sentAt = t;
+            state.rfHandBusy = true;
+            try {
+                ws.send(JSON.stringify({ type: 'frame', data: data, t: Math.round(t) }));
+            } catch (err) {
+                state.rfHandBusy = false;
+            }
+        }
+
+        ws.onopen = function () {
+            state.rfHandTimer = setInterval(pump, 35);
+            pump();
+        };
+        ws.onmessage = function (event) {
+            var msg;
+            try { msg = JSON.parse(event.data); } catch (err) { return; }
+            if (!msg) return;
+            if (msg.type === 'error') {
+                state.rfHandBusy = false;
+                if (state.recognitionStatus && state.recognitionStatus.rfHand) {
+                    state.recognitionStatus.rfHand.loaded = false;
+                }
+                stopRfHandLive();
+                return;
+            }
+            if (msg.type !== 'prediction') return;
+            state.rfHandBusy = false;
+            if (msg.no_hands || !msg.smoothed || !msg.smoothed.sign) {
+                drawRfTutorialOverlay(null, '');
+                return;
+            }
+            // Tutorial: model.predict(...) → putText(predicted_character) every frame.
+            var letter = String(msg.smoothed.sign || '').trim().toUpperCase();
+            var conf = typeof msg.smoothed.confidence === 'number' ? msg.smoothed.confidence : 1;
+            if (!letter) return;
+            drawRfTutorialOverlay(msg.box, letter);
+            paintLiveTranslation(letter, letter, conf, false);
+            setMatchHelp(letter);
+            setAiStatus('recognised', letter);
+            setGuess(letter, Math.round(conf * 100) + '%', conf);
+        };
+        ws.onclose = function () {
+            if (state.rfHandTimer) {
+                clearInterval(state.rfHandTimer);
+                state.rfHandTimer = 0;
+            }
+            if (state.rfHandSocket !== ws) return;
+            state.rfHandSocket = null;
+            state.rfHandBusy = false;
+            if (state.stream && boot.mode === 'translate' && rfHandEnabled()) {
+                setTimeout(function () {
+                    if (state.stream && !state.rfHandSocket && rfHandEnabled()) startRfHandLive();
+                }, 1200);
+            }
+        };
     }
 
     function yoloEnabled() {
@@ -3061,13 +3678,74 @@
         if (help && boot.mode === 'translate' && help.textContent !== text) help.textContent = text;
     }
 
+    function paintLiveTranslation(prediction, label, confidence, soft) {
+        var key = glossSnake(prediction || label || '');
+        var safeLabel = label || CLOUD_LABELS[key] || key || '—';
+        var conf = typeof confidence === 'number' ? confidence : 0.4;
+        var glossId = glossIdFromPrediction(key);
+        var line = localizePrediction(key, outputLangId()) ||
+            glossOf(glossId, outputLangId()) ||
+            glossLive(safeLabel) ||
+            safeLabel;
+        if (!line || line === '—') return '';
+        var prevKey = state.lastRecognition && glossSnake(state.lastRecognition.prediction);
+        var switched = !!(key && prevKey && key !== prevKey);
+        state.lastConfirmAt = now();
+        state.liveUnclear = !!soft;
+        // When the handshape changes, replace the old locked word immediately.
+        if (switched || !(state.bimGlossSequence && state.bimGlossSequence.length)) {
+            if (glossId) {
+                state.bimGlossSequence = [glossId];
+                state.bimSentence = line;
+                state.bimGlossLastAt = now();
+            }
+            state.signLocked = glossId || '';
+            state.signLockedLabel = safeLabel;
+            state.signLockedScore = conf;
+            state.bimLatched = glossId ? { id: glossId, percent: Math.round(conf * 100) } : null;
+        }
+        state.lastRecognition = {
+            success: true,
+            prediction: key,
+            label: safeLabel,
+            confidence: conf,
+            translatedText: line,
+            language: outputLangId(),
+            knownVocabulary: true,
+            soft: !!soft
+        };
+        writeTranslateText(line, !!soft);
+        if ($('bimGlossChips')) {
+            $('bimGlossChips').textContent = safeLabel;
+            $('bimGlossChips').classList.remove('is-empty');
+        }
+        if ($('resultCard')) $('resultCard').hidden = false;
+        if ($('resultKicker')) $('resultKicker').textContent = soft ? (switched ? 'Sign changed' : 'Possible sign') : 'Sign recognized';
+        if ($('resultWord')) $('resultWord').textContent = String(safeLabel).toUpperCase();
+        if ($('resultTranslation')) $('resultTranslation').textContent = '"' + line + '"';
+        if ($('resultConf')) $('resultConf').textContent = 'Confidence: ' + Math.round(conf * 100) + '%';
+        setGuess(safeLabel, (soft ? (switched ? 'Changed · ' : 'Looking… ') : '') + Math.round(conf * 100) + '%', conf);
+        setMatchHelp((soft ? (switched ? 'Changed: ' : 'Looking: ') : 'Live: ') + line +
+            (soft ? ' — hold still to lock.' : ''));
+        return line;
+    }
+
     function commitBimMatch(hit) {
         var key = glossSnake(hit.sign);
+        var label = hit.label || CLOUD_LABELS[key] || hit.sign;
+        var conf = typeof hit.confidence === 'number' ? hit.confidence : 0.5;
+        var prev = state.lastRecognition && glossSnake(state.lastRecognition.prediction);
+        // A changed sign replaces the previous word instead of keeping the old text.
+        if (prev && prev !== key) {
+            state.bimGlossSequence = [];
+            state.bimSentence = '';
+        }
+        paintLiveTranslation(key, label, conf, false);
         applyRecognition({
             success: true,
             prediction: key,
-            label: hit.label || CLOUD_LABELS[key] || hit.sign,
-            confidence: typeof hit.confidence === 'number' ? hit.confidence : 0.5,
+            label: label,
+            confidence: conf,
             knownVocabulary: true
         }, { silent: true, matcher: true });
         commitBimGloss(key, hit.confidence);
@@ -3132,11 +3810,13 @@
         if (existing && (existing.readyState === 0 || existing.readyState === 1)) return;
         stopBimLstmLive();
         startBimCloudFallback();
-        state.bimGlossSequence = [];
-        state.bimSentence = '';
-        if ($('bimGlossChips')) {
-            $('bimGlossChips').textContent = 'Waiting for signs…';
-            $('bimGlossChips').classList.add('is-empty');
+        // Keep any already-shown translation across socket reconnects.
+        if (!state.bimGlossSequence) state.bimGlossSequence = [];
+        if (!state.liveSentence) {
+            if ($('bimGlossChips') && !(state.bimGlossSequence && state.bimGlossSequence.length)) {
+                $('bimGlossChips').textContent = 'Waiting for signs…';
+                $('bimGlossChips').classList.add('is-empty');
+            }
         }
         setMatchHelp('Show both hands and your shoulders, then sign. The translation appears once the sign is clear.');
 
@@ -3197,14 +3877,44 @@
             if (!msg.no_hands) state.lastHandAt = now();
             else state.cloudStreak = null;
             if (msg.smoothed && msg.smoothed.sign) {
+                state.bimSoftStreak = null;
                 commitBimMatch(msg.smoothed);
                 return;
             }
             if (msg.no_hands) {
+                state.bimSoftStreak = null;
                 setMatchHelp('Show both hands and your shoulders, then sign.');
-            } else {
-                setMatchHelp('Watching… sign clearly and finish the sign. Keep your hands and shoulders in view.');
+                return;
             }
+            var top = (msg.top && msg.top[0]) || null;
+            var runner = (msg.top && msg.top[1]) || null;
+            if (top && top.sign) {
+                var dist = typeof top.distance === 'number' ? top.distance : 99;
+                var secondDist = runner && typeof runner.distance === 'number' ? runner.distance : dist * 2;
+                var margin = secondDist / Math.max(dist, 1e-6);
+                var softKey = glossSnake(top.sign);
+                var softConf = Math.max(0.18, Math.min(0.95, 1 - (dist / 3.0)));
+                var softLabel = top.label || CLOUD_LABELS[softKey] || top.sign;
+                var shownKey = state.lastRecognition && glossSnake(state.lastRecognition.prediction);
+                var switched = !!(softKey && shownKey && softKey !== shownKey);
+                // Changed signs use a looser gate so the UI follows the hand quickly.
+                var distLimit = switched ? 3.4 : 2.6;
+                var marginLimit = switched ? 1.04 : 1.08;
+                if (dist <= distLimit && margin >= marginLimit) {
+                    var softStreak = state.bimSoftStreak;
+                    state.bimSoftStreak = softStreak && softStreak.sign === softKey
+                        ? { sign: softKey, n: softStreak.n + 1, label: softLabel, conf: softConf }
+                        : { sign: softKey, n: 1, label: softLabel, conf: softConf };
+                    // Always refresh when the top sign changed; same sign confirms once.
+                    if (switched || !shownKey || state.bimSoftStreak.n >= 1) {
+                        paintLiveTranslation(softKey, softLabel, softConf, true);
+                        setAiStatus('detecting', switched ? 'Sign changed' : 'Looking…');
+                        return;
+                    }
+                }
+                state.bimSoftStreak = null;
+            }
+            setMatchHelp('Watching… sign clearly and finish the sign. Keep your hands and shoulders in view.');
         };
         ws.onclose = function () {
             if (state.bimMatchTimer) {
@@ -3229,8 +3939,31 @@
             $('camHelp').textContent = 'Demo Mode. Sample BIM predictions are labelled. They are not live model output.';
             return;
         }
+        if (status && status.yoloV5 && status.yoloV5.loaded) {
+            $('camHelp').textContent = 'YOLO detector on. Keep the hand in frame for live letter boxes.';
+            return;
+        }
+        if (status && status.handFuse && status.handFuse.loaded) {
+            $('camHelp').textContent =
+                'ASL A–Z fingerspelling: hold a letter still (draw J and Z in the air). Text locks when the vote is stable.';
+            return;
+        }
+        if (status && status.rfHand && status.rfHand.loaded) {
+            $('camHelp').textContent =
+                'Tutorial detector on: show one hand. Hold still until the letter locks in.';
+            return;
+        }
+        if (status && status.cnnHand && status.cnnHand.loaded) {
+            $('camHelp').textContent =
+                'CNN detector on: show one hand. Hold still until the letter locks in.';
+            return;
+        }
         if (status && status.configured) {
             $('camHelp').textContent = 'Live BIM recognition is on. Show your hands, hold a trained sign still — text updates from the newest clear frame.';
+            return;
+        }
+        if (status && status.bimMatch && status.bimMatch.loaded) {
+            $('camHelp').textContent = 'Local BIM matching is on. Show both hands and your shoulders, sign clearly, then hold still until the translation appears.';
             return;
         }
         $('camHelp').textContent = 'Hold a supported BIM sign still. Add a Roboflow BIM model key in .env for cloud recognition.';
@@ -3347,7 +4080,7 @@
     }
 
     var SENTENCE_GAP_MS = 6000;
-    var SAME_SIGN_GAP_MS = 1500;
+    var SAME_SIGN_GAP_MS = 500;
 
     function sequenceGlossIds(sequence) {
         return (sequence || []).map(function (sign) { return glossIdFromPrediction(sign); }).filter(Boolean);
@@ -3539,6 +4272,21 @@
             ensureBimBank();
             if (yoloEnabled()) {
                 startYoloLive();
+                return;
+            }
+            // Fused RF + CNN with voting (more stable/accurate than either alone).
+            if (handFuseEnabled()) {
+                startHandFuseLive();
+                return;
+            }
+            // Follow https://youtu.be/MJCSjXepaAM when only RF is ready.
+            if (rfHandEnabled()) {
+                startRfHandLive();
+                return;
+            }
+            // Follow https://youtu.be/ccNBdV9ppuA when only CNN is ready.
+            if (cnnHandEnabled()) {
+                startCnnHandLive();
                 return;
             }
             if (bimMatchEnabled()) {
@@ -3890,6 +4638,223 @@
             { t: 0, rh: { x: 0.60, y: 0.34, shape: 'pinch' } },
             { t: 0.5, rh: { x: 0.68, y: 0.30, shape: 'pinch' } },
             { t: 1, rh: { x: 0.60, y: 0.34, shape: 'pinch' } }
+        ]},
+        WELCOME: { ms: 1300, frames: [
+            { t: 0, lh: { x: 0.34, y: 0.34, shape: 'open' }, rh: { x: 0.66, y: 0.34, shape: 'open' } },
+            { t: 1, lh: { x: 0.42, y: 0.48, shape: 'open' }, rh: { x: 0.58, y: 0.48, shape: 'open' } }
+        ]},
+        AFTERNOON: { ms: 1100, frames: [
+            { t: 0, rh: { x: 0.58, y: 0.22, shape: 'open' } },
+            { t: 1, rh: { x: 0.72, y: 0.34, shape: 'open' } }
+        ]},
+        NIGHT: { ms: 1200, frames: [
+            { t: 0, rh: { x: 0.62, y: 0.22, shape: 'open', rot: 0.2 } },
+            { t: 1, rh: { x: 0.54, y: 0.34, shape: 'open', rot: 0.8 } }
+        ]},
+        LATER: { ms: 1000, frames: [
+            { t: 0, rh: { x: 0.58, y: 0.34, shape: 'thumb_up' } },
+            { t: 1, rh: { x: 0.74, y: 0.34, shape: 'thumb_up' } }
+        ]},
+        NOW: { ms: 900, frames: [
+            { t: 0, rh: { x: 0.62, y: 0.30, shape: 'point' } },
+            { t: 1, rh: { x: 0.62, y: 0.42, shape: 'point' } }
+        ]},
+        HAPPY: { ms: 1200, frames: [
+            { t: 0, rh: { x: 0.56, y: 0.30, shape: 'open' } },
+            { t: 0.5, rh: { x: 0.62, y: 0.24, shape: 'open' } },
+            { t: 1, rh: { x: 0.56, y: 0.30, shape: 'open' } }
+        ]},
+        SAD: { ms: 1200, frames: [
+            { t: 0, rh: { x: 0.58, y: 0.22, shape: 'open' } },
+            { t: 1, rh: { x: 0.58, y: 0.40, shape: 'open' } }
+        ]},
+        ANGRY: { ms: 1100, frames: [
+            { t: 0, rh: { x: 0.58, y: 0.26, shape: 'claw' } },
+            { t: 1, rh: { x: 0.64, y: 0.34, shape: 'claw' } }
+        ]},
+        SCARED: { ms: 1100, frames: [
+            { t: 0, lh: { x: 0.36, y: 0.28, shape: 'open' }, rh: { x: 0.64, y: 0.28, shape: 'open' } },
+            { t: 1, lh: { x: 0.40, y: 0.36, shape: 'open' }, rh: { x: 0.60, y: 0.36, shape: 'open' } }
+        ]},
+        TIRED: { ms: 1200, frames: [
+            { t: 0, rh: { x: 0.58, y: 0.22, shape: 'open' } },
+            { t: 1, rh: { x: 0.54, y: 0.36, shape: 'open', rot: 0.5 } }
+        ]},
+        HUNGRY: { ms: 1100, frames: [
+            { t: 0, rh: { x: 0.56, y: 0.34, shape: 'c' } },
+            { t: 1, rh: { x: 0.56, y: 0.46, shape: 'c' } }
+        ]},
+        THIRSTY: { ms: 1100, frames: [
+            { t: 0, rh: { x: 0.56, y: 0.24, shape: 'c' } },
+            { t: 1, rh: { x: 0.54, y: 0.18, shape: 'c' } }
+        ]},
+        BROTHER: { ms: 1100, frames: [
+            { t: 0, rh: { x: 0.58, y: 0.24, shape: 'l' } },
+            { t: 1, rh: { x: 0.70, y: 0.28, shape: 'l' } }
+        ]},
+        SISTER: { ms: 1100, frames: [
+            { t: 0, rh: { x: 0.58, y: 0.24, shape: 'l' } },
+            { t: 1, rh: { x: 0.70, y: 0.34, shape: 'l' } }
+        ]},
+        CHILD: { ms: 1000, frames: [
+            { t: 0, rh: { x: 0.62, y: 0.42, shape: 'open' } },
+            { t: 1, rh: { x: 0.62, y: 0.50, shape: 'open' } }
+        ]},
+        BABY: { ms: 1200, frames: [
+            { t: 0, lh: { x: 0.42, y: 0.44, shape: 'open' }, rh: { x: 0.58, y: 0.40, shape: 'open' } },
+            { t: 1, lh: { x: 0.44, y: 0.48, shape: 'open' }, rh: { x: 0.56, y: 0.44, shape: 'open' } }
+        ]},
+        MAN: { ms: 1000, frames: [{ t: 0, rh: { x: 0.58, y: 0.22, shape: 'open' } }, { t: 1, rh: { x: 0.58, y: 0.30, shape: 'open' } }] },
+        WOMAN: { ms: 1000, frames: [{ t: 0, rh: { x: 0.58, y: 0.24, shape: 'open' } }, { t: 1, rh: { x: 0.62, y: 0.34, shape: 'open' } }] },
+        TEACHER: { ms: 1100, frames: [
+            { t: 0, rh: { x: 0.58, y: 0.24, shape: 'open' } },
+            { t: 1, rh: { x: 0.70, y: 0.34, shape: 'open' } }
+        ]},
+        STUDENT: { ms: 1100, frames: [
+            { t: 0, rh: { x: 0.58, y: 0.34, shape: 'open' } },
+            { t: 1, rh: { x: 0.54, y: 0.24, shape: 'open' } }
+        ]},
+        COFFEE: { ms: 1100, frames: [
+            { t: 0, rh: { x: 0.58, y: 0.34, shape: 'c' } },
+            { t: 1, rh: { x: 0.54, y: 0.20, shape: 'c' } }
+        ]},
+        TEA: { ms: 1100, frames: [
+            { t: 0, rh: { x: 0.58, y: 0.34, shape: 'pinch' } },
+            { t: 1, rh: { x: 0.54, y: 0.20, shape: 'pinch' } }
+        ]},
+        RICE: { ms: 1000, frames: [
+            { t: 0, rh: { x: 0.58, y: 0.36, shape: 'pinch' } },
+            { t: 1, rh: { x: 0.54, y: 0.28, shape: 'pinch' } }
+        ]},
+        BREAD: { ms: 1000, frames: [
+            { t: 0, lh: { x: 0.42, y: 0.42, shape: 'open' }, rh: { x: 0.58, y: 0.36, shape: 'open' } },
+            { t: 1, lh: { x: 0.42, y: 0.42, shape: 'open' }, rh: { x: 0.50, y: 0.42, shape: 'open' } }
+        ]},
+        LEFT: { ms: 900, frames: [
+            { t: 0, rh: { x: 0.62, y: 0.34, shape: 'point' } },
+            { t: 1, rh: { x: 0.42, y: 0.34, shape: 'point' } }
+        ]},
+        RIGHT: { ms: 900, frames: [
+            { t: 0, rh: { x: 0.50, y: 0.34, shape: 'point' } },
+            { t: 1, rh: { x: 0.74, y: 0.34, shape: 'point' } }
+        ]},
+        NEAR: { ms: 900, frames: [
+            { t: 0, lh: { x: 0.44, y: 0.40, shape: 'open' }, rh: { x: 0.60, y: 0.40, shape: 'open' } },
+            { t: 1, lh: { x: 0.48, y: 0.40, shape: 'open' }, rh: { x: 0.54, y: 0.40, shape: 'open' } }
+        ]},
+        FAR: { ms: 900, frames: [
+            { t: 0, lh: { x: 0.46, y: 0.40, shape: 'open' }, rh: { x: 0.54, y: 0.40, shape: 'open' } },
+            { t: 1, lh: { x: 0.34, y: 0.40, shape: 'open' }, rh: { x: 0.70, y: 0.40, shape: 'open' } }
+        ]},
+        HERE: { ms: 900, frames: [
+            { t: 0, rh: { x: 0.58, y: 0.42, shape: 'point' } },
+            { t: 1, rh: { x: 0.58, y: 0.50, shape: 'point' } }
+        ]},
+        THERE: { ms: 900, frames: [
+            { t: 0, rh: { x: 0.58, y: 0.34, shape: 'point' } },
+            { t: 1, rh: { x: 0.78, y: 0.30, shape: 'point' } }
+        ]},
+        OPEN: { ms: 1000, frames: [
+            { t: 0, lh: { x: 0.46, y: 0.40, shape: 'open' }, rh: { x: 0.54, y: 0.40, shape: 'open' } },
+            { t: 1, lh: { x: 0.34, y: 0.40, shape: 'open' }, rh: { x: 0.66, y: 0.40, shape: 'open' } }
+        ]},
+        CLOSE: { ms: 1000, frames: [
+            { t: 0, lh: { x: 0.34, y: 0.40, shape: 'open' }, rh: { x: 0.66, y: 0.40, shape: 'open' } },
+            { t: 1, lh: { x: 0.46, y: 0.40, shape: 'open' }, rh: { x: 0.54, y: 0.40, shape: 'open' } }
+        ]},
+        START: { ms: 1000, frames: [
+            { t: 0, rh: { x: 0.54, y: 0.40, shape: 'open' } },
+            { t: 1, rh: { x: 0.74, y: 0.30, shape: 'open' } }
+        ]},
+        FINISHED: { ms: 1000, frames: [
+            { t: 0, lh: { x: 0.40, y: 0.36, shape: 'open' }, rh: { x: 0.60, y: 0.36, shape: 'open' } },
+            { t: 1, lh: { x: 0.34, y: 0.48, shape: 'open' }, rh: { x: 0.66, y: 0.48, shape: 'open' } }
+        ]},
+        KNOW: { ms: 900, frames: [
+            { t: 0, rh: { x: 0.58, y: 0.22, shape: 'point' } },
+            { t: 1, rh: { x: 0.58, y: 0.16, shape: 'point' } }
+        ]},
+        ASK: { ms: 1000, frames: [
+            { t: 0, rh: { x: 0.58, y: 0.28, shape: 'point' } },
+            { t: 1, rh: { x: 0.70, y: 0.34, shape: 'point' } }
+        ]},
+        ANSWER: { ms: 1000, frames: [
+            { t: 0, rh: { x: 0.70, y: 0.34, shape: 'point' } },
+            { t: 1, rh: { x: 0.56, y: 0.28, shape: 'point' } }
+        ]},
+        SPEAK: { ms: 1000, frames: [
+            { t: 0, rh: { x: 0.56, y: 0.28, shape: 'open' } },
+            { t: 1, rh: { x: 0.62, y: 0.28, shape: 'open' } }
+        ]},
+        LISTEN: { ms: 1000, frames: [
+            { t: 0, rh: { x: 0.68, y: 0.24, shape: 'c' } },
+            { t: 1, rh: { x: 0.72, y: 0.24, shape: 'c' } }
+        ]},
+        READ: { ms: 1100, frames: [
+            { t: 0, lh: { x: 0.44, y: 0.42, shape: 'open' }, rh: { x: 0.58, y: 0.30, shape: 'v' } },
+            { t: 1, lh: { x: 0.44, y: 0.42, shape: 'open' }, rh: { x: 0.62, y: 0.34, shape: 'v' } }
+        ]},
+        WRITE: { ms: 1100, frames: [
+            { t: 0, lh: { x: 0.44, y: 0.42, shape: 'open' }, rh: { x: 0.56, y: 0.34, shape: 'point' } },
+            { t: 1, lh: { x: 0.44, y: 0.42, shape: 'open' }, rh: { x: 0.64, y: 0.34, shape: 'point' } }
+        ]},
+        WEEK: { ms: 1000, frames: [
+            { t: 0, rh: { x: 0.56, y: 0.34, shape: 'open' } },
+            { t: 1, rh: { x: 0.72, y: 0.34, shape: 'open' } }
+        ]},
+        MONTH: { ms: 1000, frames: [
+            { t: 0, rh: { x: 0.58, y: 0.28, shape: 'l' } },
+            { t: 1, rh: { x: 0.58, y: 0.40, shape: 'l' } }
+        ]},
+        HOUR: { ms: 1000, frames: [
+            { t: 0, lh: { x: 0.42, y: 0.42, shape: 'fist' }, rh: { x: 0.50, y: 0.34, shape: 'point' } },
+            { t: 1, lh: { x: 0.42, y: 0.42, shape: 'fist' }, rh: { x: 0.56, y: 0.34, shape: 'point' } }
+        ]},
+        CAREFUL: { ms: 1100, frames: [
+            { t: 0, rh: { x: 0.58, y: 0.28, shape: 'open' } },
+            { t: 0.5, rh: { x: 0.64, y: 0.28, shape: 'open' } },
+            { t: 1, rh: { x: 0.58, y: 0.28, shape: 'open' } }
+        ]},
+        DANGEROUS: { ms: 1100, frames: [
+            { t: 0, rh: { x: 0.58, y: 0.28, shape: 'claw' } },
+            { t: 1, rh: { x: 0.70, y: 0.34, shape: 'claw' } }
+        ]},
+        MOSQUE: { ms: 1100, frames: [
+            { t: 0, lh: { x: 0.40, y: 0.34, shape: 'open' }, rh: { x: 0.60, y: 0.34, shape: 'open' } },
+            { t: 1, lh: { x: 0.44, y: 0.28, shape: 'open' }, rh: { x: 0.56, y: 0.28, shape: 'open' } }
+        ]},
+        MARKET: { ms: 1000, frames: [
+            { t: 0, rh: { x: 0.58, y: 0.34, shape: 'pinch' } },
+            { t: 1, rh: { x: 0.70, y: 0.34, shape: 'pinch' } }
+        ]},
+        BANK: { ms: 1000, frames: [
+            { t: 0, rh: { x: 0.58, y: 0.34, shape: 'fist' } },
+            { t: 1, rh: { x: 0.66, y: 0.30, shape: 'fist' } }
+        ]},
+        STATION: { ms: 1000, frames: [
+            { t: 0, rh: { x: 0.56, y: 0.34, shape: 'open' } },
+            { t: 1, rh: { x: 0.74, y: 0.30, shape: 'open' } }
+        ]},
+        AIRPORT: { ms: 1100, frames: [
+            { t: 0, rh: { x: 0.50, y: 0.40, shape: 'open', rot: -0.2 } },
+            { t: 1, rh: { x: 0.78, y: 0.24, shape: 'open', rot: 0.3 } }
+        ]},
+        HOTEL: { ms: 1000, frames: [
+            { t: 0, rh: { x: 0.58, y: 0.28, shape: 'h' } },
+            { t: 1, rh: { x: 0.58, y: 0.36, shape: 'h' } }
+        ]},
+        ONE: { ms: 800, frames: [{ t: 0, rh: { x: 0.70, y: 0.32, shape: 'point' } }, { t: 1, rh: { x: 0.70, y: 0.30, shape: 'point' } }] },
+        TWO: { ms: 800, frames: [{ t: 0, rh: { x: 0.70, y: 0.32, shape: 'v' } }, { t: 1, rh: { x: 0.70, y: 0.30, shape: 'v' } }] },
+        THREE: { ms: 800, frames: [{ t: 0, rh: { x: 0.70, y: 0.32, shape: 'w' } }, { t: 1, rh: { x: 0.70, y: 0.30, shape: 'w' } }] },
+        FOUR: { ms: 800, frames: [{ t: 0, rh: { x: 0.70, y: 0.32, shape: 'open' } }, { t: 1, rh: { x: 0.70, y: 0.30, shape: 'open' } }] },
+        FIVE: { ms: 800, frames: [{ t: 0, rh: { x: 0.70, y: 0.32, shape: 'open' } }, { t: 1, rh: { x: 0.72, y: 0.30, shape: 'open' } }] },
+        SIX: { ms: 800, frames: [{ t: 0, rh: { x: 0.70, y: 0.32, shape: 'pinch' } }, { t: 1, rh: { x: 0.70, y: 0.30, shape: 'pinch' } }] },
+        SEVEN: { ms: 800, frames: [{ t: 0, rh: { x: 0.70, y: 0.32, shape: 'pinch' } }, { t: 1, rh: { x: 0.72, y: 0.30, shape: 'pinch' } }] },
+        EIGHT: { ms: 800, frames: [{ t: 0, rh: { x: 0.70, y: 0.32, shape: 'pinch' } }, { t: 1, rh: { x: 0.68, y: 0.30, shape: 'pinch' } }] },
+        NINE: { ms: 800, frames: [{ t: 0, rh: { x: 0.70, y: 0.32, shape: 'pinch' } }, { t: 1, rh: { x: 0.70, y: 0.28, shape: 'pinch' } }] },
+        TEN: { ms: 900, frames: [
+            { t: 0, rh: { x: 0.68, y: 0.30, shape: 'thumb_up' } },
+            { t: 1, rh: { x: 0.72, y: 0.28, shape: 'thumb_up' } }
         ]}
     };
 
@@ -4307,6 +5272,25 @@
         return bestDist <= 1 ? best : null;
     }
 
+    function fingerspellWord(word, steps, clips) {
+        if (!word || !/^[a-z]+$/.test(word) || word.length < 2) return false;
+        var letters = [];
+        var i;
+        for (i = 0; i < word.length; i++) {
+            var sign = bimSignById('LETTER_' + word.charAt(i).toUpperCase());
+            if (!sign || !sign.src) return false;
+            letters.push(sign);
+        }
+        letters.forEach(function (sign) {
+            pushFilmStep(steps, clips, {
+                id: sign.id,
+                label: sign.label,
+                src: sign.src
+            });
+        });
+        return true;
+    }
+
     function filmedSigns(text) {
         var cleaned = normalizeTypeText(text);
         var keys = typeSignKeys();
@@ -4326,6 +5310,11 @@
                 hit = fuzzyTypeKey(word, keys);
                 if (hit) {
                     appendHitSteps(hit, steps, clips);
+                    index = space === -1 ? cleaned.length : space;
+                    continue;
+                }
+                // Unknown words are fingerspelled with filmed A–Z letters when possible.
+                if (fingerspellWord(word, steps, clips)) {
                     index = space === -1 ? cleaned.length : space;
                     continue;
                 }
@@ -4387,7 +5376,7 @@
     }
 
     function helpfulTypeSignLabels() {
-        return 'Hi, Toilet, Help, Food, Thank you, Water';
+        return 'Hello, Help, Toilet, Food, Thank you, Water, Coffee, Friend';
     }
 
     function renderTypeSignVocab() {
@@ -4396,8 +5385,10 @@
         if (!root) return;
         var catalog = typeSignCatalog();
         if (count) {
-            count.textContent = catalog.filmed.length +
-                ' filmed signs · tap any word for a perfect match.';
+            count.textContent = catalog.total + ' available · ' +
+                catalog.filmed.length + ' filmed · ' +
+                catalog.phrases.length + ' phrases · ' +
+                catalog.daily.length + ' everyday · A–Z fingerspell for other words.';
         }
         root.innerHTML = '';
         function addChip(label, typed, kind, sign) {
@@ -5192,7 +6183,9 @@
         }
         var conf = typeof data.confidence === 'number' ? data.confidence : 0;
         var hasGuess = !!(data.prediction || data.label || data.translatedText);
-        if (silent && !(options && options.matcher)) {
+        // Matcher / soft live guesses paint immediately. Only cloud fallback
+        // needs the high-confidence streak gate.
+        if (silent && !(options && options.matcher) && !(options && options.soft) && !data.soft) {
             var matcherRecent = now() - (state.bimGlossLastAt || 0) < CLOUD_FALLBACK_QUIET_MS;
             var minConf = state.cloudFallback ? CLOUD_FALLBACK_MIN_CONF : CLOUD_LIVE_MIN_CONF;
             var cloudBlocked = matcherRecent || data.success !== true || !data.prediction || conf < minConf;
@@ -5418,7 +6411,11 @@
             .then(function (data) {
                 state.recognitionStatus = data;
                 paintCloudHelp();
-                if (boot.mode === 'translate' && state.stream) startLiveSign(state.stream);
+                if (boot.mode !== 'translate' || !state.stream) return;
+                // Avoid tearing down a healthy bim-match socket on every status poll.
+                var matchOpen = state.bimMatchSocket &&
+                    (state.bimMatchSocket.readyState === 0 || state.bimMatchSocket.readyState === 1);
+                if (!matchOpen) startLiveSign(state.stream);
             })
             .catch(function () { /* status line stays Ready until a request is made */ });
     }
@@ -5692,7 +6689,10 @@
         connectDatabase();
         loadRecognitionStatus();
         wireProduct();
-        showPage('home');
+        showPage(pageFromHash());
+        window.addEventListener('hashchange', function () {
+            showPage(pageFromHash());
+        });
         window.addEventListener('beforeunload', stopCamera);
     }
 
@@ -6352,6 +7352,24 @@
         return page;
     }
 
+    function pageFromHash() {
+        var raw = (window.location.hash || '').replace(/^#/, '').trim().toLowerCase();
+        if (!raw) return 'home';
+        var page = normalizePage(raw);
+        var allowed = {
+            home: true,
+            translate: true,
+            practice: true,
+            learn: true,
+            about: true,
+            conversation: true,
+            settings: true,
+            privacy: true,
+            context: true
+        };
+        return allowed[page] ? page : 'home';
+    }
+
     function showPage(page) {
         page = normalizePage(page);
         var next = null;
@@ -6540,8 +7558,101 @@
 
     function learnHaystack(group) {
         return (group.label + ' ' + group.blurb + ' ' + (group.type || '') + ' ' + group.words.map(function (word) {
-            return word.label + ' ' + (word.ms || '') + ' ' + (word.note || '');
+            return word.label + ' ' + (word.ms || '') + ' ' + (word.note || '') + ' ' + ((word.keys || []).join(' '));
         }).join(' ')).toLowerCase();
+    }
+
+    function clearLearnPhraseTimer() {
+        if (learnPhraseTimer) {
+            clearTimeout(learnPhraseTimer);
+            learnPhraseTimer = 0;
+        }
+    }
+
+    function defaultLearnAnim() {
+        return {
+            ms: 1200,
+            frames: [
+                { t: 0, rh: { x: 0.58, y: 0.22, shape: 'open' } },
+                { t: 1, rh: { x: 0.78, y: 0.30, shape: 'open' } }
+            ]
+        };
+    }
+
+    function prepareLearnCanvas() {
+        var video = $('learnVideo');
+        var canvas = $('learnCanvas');
+        var still = video ? video.parentElement.querySelector('.sb-signer-still') : null;
+        if (video) {
+            video.pause();
+            video.hidden = true;
+            video.removeAttribute('src');
+            video.load();
+        }
+        if (still) {
+            still.hidden = true;
+            still.removeAttribute('src');
+        }
+        if (!canvas) return null;
+        canvas.hidden = false;
+        canvas.setAttribute('aria-hidden', 'false');
+        var box = canvas.parentElement.getBoundingClientRect();
+        var w = Math.max(240, Math.round(box.width || 280));
+        var h = Math.max(240, Math.round(box.height || w));
+        canvas.width = w * 2;
+        canvas.height = h * 2;
+        canvas.style.width = '100%';
+        canvas.style.height = '100%';
+        return canvas;
+    }
+
+    function playLearnIllustrated(word, loop) {
+        if (!prepareLearnCanvas()) return;
+        var anim = SIGN_ANIM[word.id] || defaultLearnAnim();
+        startAvatarLoop();
+        state.avatarAnim = {
+            def: anim,
+            ms: anim.ms || 1200,
+            start: performance.now(),
+            queue: [],
+            label: word.label,
+            id: word.id,
+            src: '',
+            learnLoop: loop !== false
+        };
+    }
+
+    function playLearnPhrase(word) {
+        clearLearnPhraseTimer();
+        var steps = (word.sequence || []).map(learnWord).filter(Boolean);
+        if (!steps.length) return;
+        var index = 0;
+        var token = (playLearnPhrase.token = (playLearnPhrase.token || 0) + 1);
+
+        function showStep() {
+            if (token !== playLearnPhrase.token) return;
+            var current = currentLearnWord(learnGroupById(learnGroupId));
+            if (!current || current.id !== word.id) return;
+            var step = steps[index % steps.length];
+            index += 1;
+            var hold = 1400;
+            if (step.video) {
+                hideLearnCanvas();
+                if (state.avatarAnim && state.avatarAnim.learnLoop) state.avatarAnim = null;
+                showClip($('learnVideo'), $('learnCanvas'), $('learnNote'), step.video, '');
+                hold = Math.max(1500, Math.round((step.ms && Number(step.ms)) || 1700));
+            } else {
+                var anim = SIGN_ANIM[step.id] || defaultLearnAnim();
+                hold = Math.max(900, anim.ms || 1200);
+                playLearnIllustrated(step, false);
+            }
+            if ($('learnNote') && learnAnswerShown) {
+                $('learnNote').textContent = word.label + (step.label ? ' · ' + step.label : '');
+                $('learnNote').hidden = false;
+            }
+            learnPhraseTimer = setTimeout(showStep, hold + 180);
+        }
+        showStep();
     }
 
     function learnSlideFor(group) {
@@ -6861,6 +7972,8 @@
 
     function closeLearnGroup() {
         learnGroupId = '';
+        clearLearnPhraseTimer();
+        playLearnPhrase.token = (playLearnPhrase.token || 0) + 1;
         var page = $('pageLearn');
         if (page) page.classList.remove('is-group');
         setLearnLayer(false);
@@ -6868,6 +7981,7 @@
             card.classList.remove('is-open');
         });
         hideLearnCanvas();
+        if (state.avatarAnim && state.avatarAnim.learnLoop) state.avatarAnim = null;
         var video = $('learnVideo');
         if (video) {
             video.pause();
@@ -6960,10 +8074,16 @@
 
     function playLearnClip(word) {
         if (!word) return;
-        if (word.letter || (!word.video && /^LETTER_/.test(word.id || ''))) {
+        clearLearnPhraseTimer();
+        if (word.kind === 'phrase' && word.sequence && word.sequence.length) {
+            playLearnPhrase(word);
+        } else if (word.kind === 'illustrated' || (!word.video && SIGN_ANIM[word.id])) {
+            playLearnIllustrated(word, true);
+        } else if (word.letter || (!word.video && /^LETTER_/.test(word.id || ''))) {
             showLearnLetter(word);
         } else {
             hideLearnCanvas();
+            if (state.avatarAnim && state.avatarAnim.learnLoop) state.avatarAnim = null;
             showClip($('learnVideo'), $('learnCanvas'), $('learnNote'), word.video, '');
         }
         if ($('learnNote')) {

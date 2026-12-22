@@ -23,7 +23,11 @@ from services.landmark_live import serve as serve_landmarks
 from services.bim_detect_live import serve as serve_bim_detect
 from services.bim_match_live import serve as serve_bim_match
 from services.yolo_live import serve as serve_yolo_detect
+from services.rf_hand_live import serve as serve_rf_hand
+from services.cnn_hand_live import serve as serve_cnn_hand
+from services.hand_fuse_live import serve as serve_hand_fuse
 from services import bim_lstm_service
+from services import cnn_hand_sign as cnn_hand_service
 from services.signspeak_live import GUID, configured as signspeak_configured, relay as relay_signspeak
 
 WEB = ROOT / "web"
@@ -135,6 +139,15 @@ class SignBridgeHandler(SimpleHTTPRequestHandler):
         if parsed.path == "/api/yolo-detect":
             self.yolo_detect()
             return
+        if parsed.path == "/api/rf-detect":
+            self.rf_detect()
+            return
+        if parsed.path == "/api/cnn-detect":
+            self.cnn_detect()
+            return
+        if parsed.path == "/api/hand-detect":
+            self.hand_detect()
+            return
         if parsed.path == "/api/bim-lstm/status":
             self.send_json(200, bim_lstm_service.status())
             return
@@ -209,6 +222,33 @@ class SignBridgeHandler(SimpleHTTPRequestHandler):
         except Exception as exc:
             print("yolo-detect closed: " + type(exc).__name__)
 
+    def rf_detect(self):
+        """Upgrade to a WebSocket for Random-Forest letter detection (tutorial)."""
+        if not self.begin_websocket():
+            return
+        try:
+            serve_rf_hand(self.rfile, self.request.sendall)
+        except Exception as exc:
+            print("rf-detect closed: " + type(exc).__name__)
+
+    def cnn_detect(self):
+        """Upgrade to a WebSocket for CNN letter detection (MediaPipe crop + Keras)."""
+        if not self.begin_websocket():
+            return
+        try:
+            serve_cnn_hand(self.rfile, self.request.sendall)
+        except Exception as exc:
+            print("cnn-detect closed: " + type(exc).__name__)
+
+    def hand_detect(self):
+        """Upgrade to a WebSocket for fused RF + CNN letter detection."""
+        if not self.begin_websocket():
+            return
+        try:
+            serve_hand_fuse(self.rfile, self.request.sendall)
+        except Exception as exc:
+            print("hand-detect closed: " + type(exc).__name__)
+
     def do_POST(self):
         parsed = urlparse(self.path)
         if parsed.path == "/api/history":
@@ -217,7 +257,44 @@ class SignBridgeHandler(SimpleHTTPRequestHandler):
         if parsed.path == "/api/recognize":
             self.recognize_sign()
             return
+        if parsed.path == "/api/cnn-predict":
+            self.cnn_predict()
+            return
         self.send_json(404, {"error": "Not found"})
+
+    def cnn_predict(self):
+        """Image upload → MediaPipe crop → CNN letter (video upload path)."""
+        import cv2
+        import numpy as np
+
+        length = int(self.headers.get("Content-Length") or 0)
+        if length <= 0 or length > MAX_IMAGE_BYTES:
+            self.send_json(400, {"success": False, "error": "Image required."})
+            return
+        body = self.rfile.read(length)
+        content_type = self.headers.get("Content-Type", "")
+        image_bytes, _language = parse_upload(body, content_type)
+        if not image_bytes:
+            image_bytes = body
+        try:
+            frame = cv2.imdecode(np.frombuffer(image_bytes, dtype=np.uint8), cv2.IMREAD_COLOR)
+        except Exception:
+            frame = None
+        if frame is None:
+            self.send_json(400, {"success": False, "error": "Could not decode image."})
+            return
+        hit = cnn_hand_service.predict_frame(frame)
+        self.send_json(
+            200,
+            {
+                "success": not bool(hit.get("no_hands")),
+                "prediction": hit.get("sign"),
+                "label": hit.get("label"),
+                "confidence": hit.get("confidence"),
+                "box": hit.get("box"),
+                "message": hit.get("message") or hit.get("label"),
+            },
+        )
 
     def do_PUT(self):
         if urlparse(self.path).path == "/api/profile":

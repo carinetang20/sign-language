@@ -48,7 +48,7 @@ def serve(rfile, sendall):
         return
     _override(bank)
 
-    tracker = LandmarkTracker()
+    tracker = LandmarkTracker(hand_confidence=0.28)
     session = bim_match.MatchSession(bank)
     started = None
     try:
@@ -123,6 +123,8 @@ def serve(rfile, sendall):
                     "bim-match look {0} d={1:.2f}".format(result["top"][0][0], result["top"][0][1]),
                     flush=True,
                 )
+            elif not result["no_hands"]:
+                print("bim-match hands-seen (warming up)", flush=True)
             write_frame(sendall, 1, json.dumps(response))
     finally:
         tracker.close()

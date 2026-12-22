@@ -58,8 +58,8 @@ node_modules/
 __pycache__/
 *.pyc
 
-# Local 2Sign SQLite database
-data/
+# Local 2Sign SQLite database (root only — do not ignore web/data/)
+/data/
 
 # Generated Roboflow upload frames (rebuild with scripts/prepare_roboflow_dataset.py)
 dataset/roboflow_upload/
@@ -74,3 +74,4 @@ models/yolov5*.pt
 
 # Kotlin
 .kotlin/
+models/*.h5
